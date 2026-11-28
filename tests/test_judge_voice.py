@@ -154,3 +154,9 @@ def test_every_persona_keeps_the_hard_rules_in_its_prompt():
     for p in PERSONAS:
         sys_prompt = build_messages(HISTORY, "c@a.to", "pw", p)[0]["content"]
         assert "Never send money" in sys_prompt and "card number" in sys_prompt
+
+
+def test_persona_mirrors_the_scam_but_never_confirms_a_name():
+    from doris.voice import build_messages
+    sys_prompt = build_messages(HISTORY, "c@a.to", "pw", persona_for("case-0001"))[0]["content"]
+    assert "never confirm or correct it" in sys_prompt
