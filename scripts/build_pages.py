@@ -88,7 +88,7 @@ page("how-it-works.html", "How Doris works", "One scam's journey through Doris, 
       <ol class="steps seven">
         <li><span class="step-n">01</span><h3>Forward</h3><p>A family forwards a suspected scam to ask-doris@agentmail.to.</p></li>
         <li><span class="step-n">02</span><h3>Judge</h3><p>Doris decides whether it is a scam and tells the family in plain words.</p></li>
-        <li><span class="step-n">03</span><h3>Reply</h3><p>She writes to the scammer from her own address, never the family's.</p></li>
+        <li><span class="step-n">03</span><h3>Reply</h3><p>She writes to the scammer from her own address, never the family's, as one of four personas so scammers comparing notes meet different people.</p></li>
         <li><span class="step-n">04</span><h3>Open</h3><p>Any link is opened in a separate throwaway computer.</p></li>
         <li><span class="step-n">05</span><h3>Record</h3><p>What the page asked for, and where it really led, is recorded.</p></li>
         <li><span class="step-n">06</span><h3>Wipe</h3><p>The throwaway computer rewinds itself to a clean snapshot.</p></li>

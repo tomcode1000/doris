@@ -23,7 +23,7 @@ from .redact import redact
 from .rules import Thread, Verdict, defang
 from .evidence import likely_repeat
 from .takedown import worth_reporting
-from .voice import write_reply
+from .voice import persona_by_key, persona_for, write_reply
 
 MAX_LINKS_PER_MESSAGE = 2
 
@@ -45,6 +45,7 @@ class Deps:
     now: Callable[[], datetime] = field(default=lambda: datetime.now(timezone.utc))
     box: object | None = None  # evidence.Box: files records in Box (optional)
     campaigns: object | None = None  # evidence.Campaigns: Pinecone memory (optional)
+    set_name: Callable[[str, str], object] | None = None  # set the inbox's From name (optional)
 
 
 def _try(lg: Ledger, what: str, fn, *a):
@@ -190,7 +191,8 @@ def _open_thread(d: Deps, st: State, lg: Ledger, scammer: str, subject: str, tex
     case_id = f"case-{len(st.d['threads']) + 1:04d}"
     local, domain = d.doris_inbox.split("@")
     c = make_canary(case_id, local, domain, d.secret)
-    t = {"case_id": case_id, "scammer": scammer, "subject": subject, "kind": info.get("kind"),
+    t = {"case_id": case_id, "persona": persona_for(case_id)["key"],
+         "scammer": scammer, "subject": subject, "kind": info.get("kind"),
          "opened_at": now.isoformat(), "replies_sent": 0, "last_reply_at": None,
          "history": [{"who": "scammer", "text": text[:3000], "at": now.isoformat()}],
          "canary": {"token": c.token, "email": c.email, "password": c.password},
@@ -221,8 +223,11 @@ def _doris_writes(d: Deps, st: State, lg: Ledger, t: dict, reply_to_id: str | No
     if not ok:
         lg.append("reply_held", {"case": t["case_id"], "why": why}, at=now)
         return False
+    persona = persona_by_key(t.get("persona"))
     text, source = write_reply(d.llm, t["history"], t["canary"]["email"], t["canary"]["password"],
-                               t["family"])
+                               t["family"], persona=persona)
+    if d.set_name:  # the From name must match the signature
+        _try(lg, "agentmail", d.set_name, d.doris_inbox, persona["full"])
     if reply_to_id:
         d.mail_reply(d.doris_inbox, reply_to_id, text)
     else:
@@ -232,8 +237,9 @@ def _doris_writes(d: Deps, st: State, lg: Ledger, t: dict, reply_to_id: str | No
     t["last_reply_at"] = now.isoformat()
     st.count_sent(now)
     st.d["stats"]["doris_letters"] += 1
-    lg.append("doris_wrote", {"case": t["case_id"], "source": source, "chars": len(text)}, at=now)
-    st.diary(now, "letter", text, case=t["case_id"], source=source)
+    lg.append("doris_wrote", {"case": t["case_id"], "persona": persona["key"], "source": source,
+                             "chars": len(text)}, at=now)
+    st.diary(now, "letter", text, case=t["case_id"], source=source, persona=persona["name"])
     return True
 
 

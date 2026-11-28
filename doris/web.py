@@ -44,7 +44,7 @@ def real_deps() -> brain.Deps:
         report=lambda url, reason, reporter: takedown.report(url, reason, reporter),
         family_inbox=mailbox.FAMILY_INBOX, doris_inbox=mailbox.DORIS_INBOX,
         secret=canary_secret(), box=evidence.Box(state=_box_state()),
-        campaigns=evidence.Campaigns())
+        campaigns=evidence.Campaigns(), set_name=mailbox.set_display_name)
 
 
 _BOX_STATE: dict = {}

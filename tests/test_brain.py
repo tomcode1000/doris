@@ -331,3 +331,16 @@ def test_stuck_trap_is_skipped_not_waited_on():
     finally:
         td.wait_until_clean = orig
     assert "error" in r and "rewinding" in r["error"] and calls == []
+
+
+def test_from_name_set_to_case_persona_before_each_letter(env):
+    w = World()
+    names = []
+    w.forward("m1", PHISH)
+    d = w.deps()
+    d.set_name = lambda inbox, name: names.append((inbox, name))
+    st, lg = env
+    brain.cycle(d, st, lg)
+    assert names == [(DORIS, "Doris Pemberton")]
+    assert st.d["threads"]["alerts@secure-bank-verify.test"]["persona"] == "doris"
+    assert [e for e in st.d["diary"] if e["kind"] == "letter"][0]["persona"] == "Doris"

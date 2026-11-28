@@ -32,6 +32,7 @@ She checks her inboxes every 10 minutes.
 | The trap, which visits scam pages, can reach none of Doris's services | Trap gets **403** from AgentMail, Box, DeepSeek and Pinecone; home gets **200**: [run record](docs/runs/2026-11-27-connector-isolation.json) |
 | Doris engages only with scams: 29/29 scams, 0/19 genuine emails | [Evaluation](docs/EVAL.md), [raw run](docs/runs/2026-11-27-judge-eval.json) |
 | An email that gives orders to the AI is never judged safe: 0/4 | [Evaluation](docs/EVAL.md); test `test_injection_can_never_produce_safe` |
+| Each case gets its own persona, and the From name matches the signature | [`doris/voice.py`](doris/voice.py) `persona_for`; tests `test_persona_rotates_by_case_and_case_one_is_doris`, `test_from_name_set_to_case_persona_before_each_letter` |
 | She writes back to scammers live, in character | [First live letter](docs/runs/2026-11-27-first-live-letter.json) (the "scammer" was our own test inbox) |
 | The trap opens real phishing links and is rewound afterwards | [Live trap runs](docs/runs/2026-11-27-trap-live.md), including what failed and how it was fixed |
 | It notices pages that run off to a real site, and does not report those | Live, 2026-11-28: a phishing page redirected the trap to facebook.com; logged as cloaked, not reported. Rule tested in `test_may_fill_canary`, `test_cloaked_page_is_not_reported` |
@@ -61,9 +62,12 @@ Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
   than 90 seconds. The Box connector allows upload and read but not edit or delete, so the
   hash goes in each record's name and body rather than its description.
 
-- **Next step:** a fresh inbox and persona per case, so scammers comparing notes cannot
-  recognise Doris. AgentMail's free plan allows 3 inboxes, which this build uses; per-case
-  inboxes need its paid plan.
+- **Personas, and their limit:** each case gets its own fictional persona (Doris, Edna,
+  Margaret, Beryl), with its own name in the From line, backstory and sign-off, so scammers
+  comparing notes don't meet the same "person". All personas share one address,
+  doris.pemberton@agentmail.to, so a scammer who compares addresses can still link them.
+- **Next step:** a fresh inbox per case. AgentMail's free plan allows 3 inboxes, which this
+  build uses; per-case inboxes need its paid plan.
 
 ## How it works
 

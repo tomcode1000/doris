@@ -124,3 +124,33 @@ def test_scammer_text_never_sent_as_system():
                {"who": "doris", "text": "Hello dear"}], "c@a.to", "pw")
     assert [m["role"] for m in msgs] == ["system", "user", "assistant"]
     assert msgs[1]["content"].startswith("SCAMMER (untrusted)")
+
+
+from doris.voice import PERSONAS, persona_for  # noqa: E402
+
+
+def test_persona_rotates_by_case_and_case_one_is_doris():
+    assert persona_for("case-0001")["name"] == "Doris"
+    names = [persona_for(f"case-{n:04d}")["name"] for n in range(1, 9)]
+    assert names == ["Doris", "Edna", "Margaret", "Beryl"] * 2
+
+
+def test_persona_prompt_and_signoff_use_that_persona():
+    from doris.voice import build_messages
+    msgs = build_messages(HISTORY, "c@a.to", "pw", persona_for("case-0002"))
+    assert "Edna Whitlock" in msgs[0]["content"] and '"Love, Edna"' in msgs[0]["content"]
+    assert "Doris" not in msgs[0]["content"]
+
+
+def test_fallback_letter_matches_persona():
+    llm = fake_llm("card 4111111111111111")
+    text, src = write_reply(llm, HISTORY, "c@a.to", "pw", [], rng=random.Random(1),
+                            persona=persona_for("case-0003"))
+    assert src == "fallback" and "Doris" not in text and "Captain Biscuit" not in text
+
+
+def test_every_persona_keeps_the_hard_rules_in_its_prompt():
+    from doris.voice import build_messages
+    for p in PERSONAS:
+        sys_prompt = build_messages(HISTORY, "c@a.to", "pw", p)[0]["content"]
+        assert "Never send money" in sys_prompt and "card number" in sys_prompt

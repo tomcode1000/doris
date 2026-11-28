@@ -69,6 +69,7 @@
         const li = el("li", "entry" + (e.kind === "letter" ? " letter-entry" : "") + (e.kind === "scammer" ? " scammer" : ""));
         const head = el("div", "entry-head");
         head.append(el("span", "entry-kind", KIND[e.kind] || e.kind), el("span", "entry-time", when(e.at)));
+        if (e.persona && e.persona !== "Doris") head.append(el("span", "tag", "as " + e.persona));
         if (e.kind === "scammer") head.append(el("span", "tag untrusted", "Untrusted"));
         if (e.case) {
           const a = el("a", "entry-case", e.case.replace("case-", "CASE "));

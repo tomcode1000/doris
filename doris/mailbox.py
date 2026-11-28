@@ -58,3 +58,8 @@ def reply(inbox: str, message_id: str, text: str) -> dict:
     return gateway.call("agentmail", "POST",
                         f"/v0/inboxes/{_q(inbox)}/messages/{urllib.parse.quote(message_id, safe='')}/reply",
                         {"text": text})
+
+
+def set_display_name(inbox: str, name: str) -> dict:
+    """The From name scammers see; set per case so it matches that case's persona."""
+    return gateway.call("agentmail", "PATCH", f"/v0/inboxes/{_q(inbox)}", {"display_name": name})
