@@ -37,7 +37,7 @@ She checks her inboxes every 10 minutes.
 | It notices pages that run off to a real site, and does not report those | Live, 2026-11-28: a phishing page redirected the trap to facebook.com; logged as cloaked, not reported. Rule tested in `test_may_fill_canary`, `test_cloaked_page_is_not_reported` |
 | Doris can never send card or bank numbers, threats or family details | [`doris/rules.py`](doris/rules.py) `outgoing_text_problems`; [`tests/test_rules.py`](tests/test_rules.py), [`tests/test_judge_voice.py`](tests/test_judge_voice.py) |
 | The family's identity never reaches the scammer or the public site | `test_family_identity_never_reaches_scammer_or_diary`; case files withhold the sender: `test_public_cases_withhold_sender_and_redact` |
-| Evidence is filed in Box with the log's hash in each record | [`doris/evidence.py`](doris/evidence.py); upload through the connector verified live on 2026-11-28; tests in [`tests/test_evidence.py`](tests/test_evidence.py) |
+| Evidence is filed in Box with the log's hash in each record, and Box's own SHA-1 read back | Live: [Box filing record](docs/runs/2026-11-28-box-filing.json) (`sha1_matches: true`); [`doris/evidence.py`](doris/evidence.py), [`tests/test_evidence.py`](tests/test_evidence.py) |
 | Repeat campaigns are spotted with Pinecone | Index `doris-scams` (hosted `llama-text-embed-v2`) created and searched live on 2026-11-28; behaviour tested in `test_repeat_campaign_flagged_in_diary` |
 | Box or Pinecone failing never stops Doris | `test_box_and_pinecone_failures_never_stop_doris` |
 | Everything she does is in a tamper-evident log | [`doris/ledger.py`](doris/ledger.py); the live site shows the chain check; tests for edits and deletions |
@@ -48,7 +48,7 @@ Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 ## What is live, and what is not
 
 - **Live:** the website and its data, both inboxes, the judge, Doris's letters, the trap
-  and its door, Box filing, the Pinecone index, the 10-minute heartbeat.
+  and its door, Box filing (seen in a real case), the Pinecone index, the 10-minute heartbeat.
 - **Simulated:** the "scammer" in the live letter run is our own test inbox; the 48-email
   evaluation set is written for this project (see its limits in [EVAL.md](docs/EVAL.md)).
 - **Not yet seen live:** a Netcraft takedown report. Doris reports only pages the trap saw

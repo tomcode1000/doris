@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-28",
+  "what": "Live case-0001: after the trap visited a phishing link, doris-home filed the visit record in Box through the Sprites Box connector. The file name and body carry the ledger head hash at that moment; Box's own SHA-1 for the uploaded file is read back and compared with Doris's local copy.",
+  "ledger_entry": {
+    "at": "2026-11-28T20:12:03",
+    "kind": "box_filed",
+    "case": "case-0001",
+    "box_file_id": "2621524494317",
+    "name": "case-0001-trap-visit-0834f1f97d02-cde890.json",
+    "box_sha1": "503f3f9cf0a92465b04f41162afd1bec07364154",
+    "sha1_matches": true,
+    "size": 781
+  },
+  "simulated": "The scam email came from Doris's own test inbox; the phishing link was a real one from the OpenPhish public feed."
+}
