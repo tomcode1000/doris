@@ -1,0 +1,21 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f2e9; }
+    #s05-fade { position: absolute; inset: 0; }
+    #s05-img { position: absolute; left: 0; top: 0; width: 1920px; height: 1400px;
+                 transform-origin: 65% 40%; }
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div id="s05-shot" class="clip" data-start="0" data-duration="9.0" data-layout-allow-overflow>
+      <div id="s05-fade"><img id="s05-img" src="assets/shots/05-case-thread.png" alt=""></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05-img", { y: 0, scale: 1.0 },
+              { y: -200, scale: 1.1, duration: 8.95, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s05-fade", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0);
+    tl.to("#s05-fade", { opacity: 0.0, duration: 0.35, ease: "power1.in" }, 8.60);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>

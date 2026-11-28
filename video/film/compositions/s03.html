@@ -1,0 +1,21 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f2e9; }
+    #s03-fade { position: absolute; inset: 0; }
+    #s03-img { position: absolute; left: 0; top: 0; width: 1920px; height: 1400px;
+                 transform-origin: 50% 45%; }
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div id="s03-shot" class="clip" data-start="0" data-duration="10.0" data-layout-allow-overflow>
+      <div id="s03-fade"><img id="s03-img" src="assets/shots/03-landing-addresses.png" alt=""></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-img", { y: 0, scale: 1.0 },
+              { y: -120, scale: 1.12, duration: 9.95, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s03-fade", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0);
+    tl.to("#s03-fade", { opacity: 0.0, duration: 0.35, ease: "power1.in" }, 9.60);
+    window.__timelines["s03"] = tl;
+  </script>
+</template>

@@ -1,0 +1,21 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f2e9; }
+    #s06-fade { position: absolute; inset: 0; }
+    #s06-img { position: absolute; left: 0; top: 0; width: 1920px; height: 1400px;
+                 transform-origin: 70% 45%; }
+  </style>
+  <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
+    <div id="s06-shot" class="clip" data-start="0" data-duration="11.0" data-layout-allow-overflow>
+      <div id="s06-fade"><img id="s06-img" src="assets/shots/06-case-log.png" alt=""></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-img", { y: 0, scale: 1.0 },
+              { y: -160, scale: 1.15, duration: 10.95, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s06-fade", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0);
+    tl.to("#s06-fade", { opacity: 0.0, duration: 0.35, ease: "power1.in" }, 10.60);
+    window.__timelines["s06"] = tl;
+  </script>
+</template>

@@ -12,3 +12,11 @@ docs/ref/
 # voiceover: keep the guide track, subtitles and cue sheet; per-cue audio is regenerated
 video/vo/*.raw.mp3
 video/vo/[0-9]*.mp3
+
+# video: keep the project and scripts, not renders
+video/*.mp4
+video/film/.hyperframes/
+video/film/renders/
+video/film/node_modules/
+video/film/CLAUDE.md
+video/film/AGENTS.md
