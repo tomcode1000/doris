@@ -99,16 +99,57 @@ def rewind_until_clean(sock=_sock, attempts: int = 6, wait: float = 20, sleep=No
     return False
 
 
-def watchdog(check_every: float = 60, sleep=None, rounds=None) -> None:
+CLEAN_ID: dict = {"id": None}  # learnt once at start-up, while the Sprite is idle
+
+
+def learn_clean_id(sock=_sock, tries: int = 10, sleep=None) -> str | None:
+    import time
+    sleep = sleep or time.sleep
+    for _ in range(tries):
+        try:
+            cp = clean_checkpoint_id(sock("GET", "/v1/checkpoints", 15))
+            if cp:
+                CLEAN_ID["id"] = cp
+                return cp
+        except subprocess.TimeoutExpired:
+            pass
+        sleep(5)
+    return None
+
+
+def rewind_command(cp: str | None, delay: int = 3) -> list[str]:
+    """A detached shell that rewinds this Sprite a few seconds from now. It runs
+    outside the request handler: socket calls made from inside the handler were
+    seen to hang while the caller's request was still open."""
+    if cp:
+        script = (f"sleep {delay}; curl -s -m 60 -X POST --unix-socket {SOCK} "
+                  f"http://sprite/v1/checkpoints/{cp}/restore")
+    else:  # no cached id: look it up from the detached process instead
+        script = (f"sleep {delay}; cp=$(curl -s -m 30 --unix-socket {SOCK} http://sprite/v1/checkpoints"
+                  " | python3 -c \"import sys,json;"
+                  "c=[x['id'] for x in json.load(sys.stdin) if str(x.get('comment','')).lower().startswith('clean trap')];"
+                  "print(max(c,key=lambda i:int(i[1:])) if c else '')\"); "
+                  f"[ -n \"$cp\" ] && curl -s -m 60 -X POST --unix-socket {SOCK} "
+                  "http://sprite/v1/checkpoints/$cp/restore")
+    return ["sh", "-c", script]
+
+
+def rewind_detached(popen=subprocess.Popen) -> None:
+    popen(rewind_command(CLEAN_ID["id"]), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+          stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def watchdog(check_every: float = 60, sleep=None, rounds=None, rewind=None) -> None:
     """If the trap stays dirty (crash, restart, a dropped call), keep rewinding."""
     import time
     sleep = sleep or time.sleep
+    rewind = rewind or rewind_detached
     n = 0
     while rounds is None or n < rounds:
         n += 1
         sleep(check_every)
         if DIRTY.exists():
-            rewind_until_clean(attempts=1)
+            rewind()
 
 
 class Door(BaseHTTPRequestHandler):
@@ -128,7 +169,8 @@ class Door(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            return self._send(200, {"ok": True, "busy": BUSY.locked(), "dirty": DIRTY.exists()})
+            return self._send(200, {"ok": True, "busy": BUSY.locked(), "dirty": DIRTY.exists(),
+                                     "clean_checkpoint": CLEAN_ID["id"]})
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -167,11 +209,12 @@ class Door(BaseHTTPRequestHandler):
         except OSError:
             pass  # caller hung up; the trap must still be rewound
         finally:
-            rewind_until_clean()  # lock never released: this Sprite is about to be rewound
+            rewind_detached()  # lock never released: this Sprite is about to be rewound
 
 
 def main() -> None:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
+    threading.Thread(target=learn_clean_id, daemon=True).start()
     threading.Thread(target=watchdog, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", port), Door).serve_forever()
 

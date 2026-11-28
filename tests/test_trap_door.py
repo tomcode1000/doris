@@ -117,21 +117,38 @@ def test_dirty_marker_is_outside_the_secret_and_checked_before_work():
 def test_rewind_runs_even_if_reply_fails():
     import inspect
     src = inspect.getsource(door.Door.do_POST)
-    assert "finally:" in src and src.index("finally:") < src.index("rewind_until_clean()")
+    assert "finally:" in src and src.index("finally:") < src.index("rewind_detached()")
 
 
 def test_watchdog_rewinds_a_dirty_trap(tmp_path, monkeypatch):
     monkeypatch.setattr(door, "DIRTY", tmp_path / "DIRTY")
     (tmp_path / "DIRTY").write_text("x")
     calls = []
-    monkeypatch.setattr(door, "rewind_until_clean", lambda attempts=6: calls.append(attempts) or True)
-    door.watchdog(sleep=lambda s: None, rounds=2)
+    door.watchdog(sleep=lambda s: None, rounds=2, rewind=lambda: calls.append(1))
     assert calls == [1, 1]
 
 
 def test_watchdog_leaves_a_clean_trap_alone(tmp_path, monkeypatch):
     monkeypatch.setattr(door, "DIRTY", tmp_path / "DIRTY")
     calls = []
-    monkeypatch.setattr(door, "rewind_until_clean", lambda attempts=6: calls.append(attempts))
-    door.watchdog(sleep=lambda s: None, rounds=3)
+    door.watchdog(sleep=lambda s: None, rounds=3, rewind=lambda: calls.append(1))
     assert calls == []
+
+
+def test_learn_clean_id_caches_newest_clean(monkeypatch):
+    monkeypatch.setitem(door.CLEAN_ID, "id", None)
+    assert door.learn_clean_id(lambda m, p, t=30: REAL_JSON, sleep=lambda s: None) == "v2"
+    assert door.CLEAN_ID["id"] == "v2"
+
+
+def test_rewind_is_detached_and_uses_cached_id(monkeypatch):
+    monkeypatch.setitem(door.CLEAN_ID, "id", "v16")
+    seen = {}
+    door.rewind_detached(popen=lambda cmd, **kw: seen.update(cmd=cmd, kw=kw))
+    assert seen["kw"]["start_new_session"] is True and seen["kw"]["stdin"] is door.subprocess.DEVNULL
+    assert "checkpoints/v16/restore" in seen["cmd"][2] and seen["cmd"][2].startswith("sleep 3;")
+
+
+def test_rewind_without_cache_looks_up_in_detached_shell():
+    cmd = door.rewind_command(None)
+    assert "clean trap" in cmd[2] and "/restore" in cmd[2]

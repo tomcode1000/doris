@@ -10,7 +10,8 @@ Every outside fact this project relies on, with its source.
 | Connectors keep the credential in the org; a Sprite calls `api.sprites.dev/v1/gateway/<provider>/<id>/<path>` with no `Authorization` header; policies are deny-by-default and can be limited by name prefix, labels and endpoint allow-lists | [Connectors](https://docs.fly.io/sprites/concepts/connectors.md) |
 | Checkpoints snapshot the whole filesystem; `restore` rewinds it; agents can checkpoint themselves through `/.sprite/api.sock` | [Checkpoints](https://docs.fly.io/sprites/concepts/checkpoints.md) |
 | A Sprite's URL wakes it on request; URLs are private by default; egress can be limited by a DNS allow-list that the Sprite itself cannot change | [Networking](https://docs.fly.io/sprites/concepts/networking.md) |
-| `POST /v1/sprites/{name}/exec` and `POST /v1/sprites/{name}/checkpoints/{id}/restore` | [Execute command](https://docs.fly.io/sprites/api/exec/execute-command.md), [Restore checkpoint](https://docs.fly.io/sprites/api/checkpoints/restore-checkpoint.md) |
+| A Sprite can list and restore its own checkpoints through `/.sprite/api.sock`; services start at boot and wake on HTTP | [Checkpoints](https://docs.fly.io/sprites/concepts/checkpoints.md), [Services](https://docs.fly.io/sprites/concepts/services.md) |
+| Fly refuses Custom API connectors whose base URL is the Sprites API itself | Observed 2026-11-27: `blocked: base URL targets the Sprites API itself` |
 | Free plan: $5 of usage a month, up to 3 Sprites | [fly.io/pricing](https://fly.io/pricing) |
 
 ## Services Doris uses
@@ -19,11 +20,13 @@ Every outside fact this project relies on, with its source.
 |---|---|---|
 | AgentMail | Doris's inboxes (list, read, reply, webhooks) | [AgentMail API reference](https://docs.agentmail.to/api-reference) |
 | DeepSeek (`deepseek-flash`) | Scam judgement and Doris's voice | [DeepSeek API docs](https://api-docs.deepseek.com/) |
-| Pinecone | Linking scams into campaigns | [Pinecone docs](https://docs.pinecone.io/) |
-| Box | Evidence locker | [Box API](https://developer.box.com/reference/) |
+| Pinecone | Spotting repeat campaigns: index with hosted embedding `llama-text-embed-v2`, records upsert and search | [Pinecone: integrated embedding](https://docs.pinecone.io/guides/index-data/indexing-overview) |
+| Box | Evidence locker (folder create, upload, read; the connector does not allow edit or delete) | [Box API](https://developer.box.com/reference/); connector route `/upload/files/content` from the Sprites gateway's own usage notes |
 | OpenPhish | Free live feed of phishing URLs for the trap | [openphish.com](https://openphish.com/) |
 | Netcraft | Reporting phishing sites for takedown | [report.netcraft.com](https://report.netcraft.com/) |
 | Playwright + Chromium | The trap's browser | [playwright.dev/python](https://playwright.dev/python/) |
+| Fish Audio | Demo narration, library voices only | [Fish Audio API](https://docs.fish.audio/) |
+| Google Flow | Page designs, rebuilt in code | [labs.google/flow](https://labs.google/fx/tools/flow) |
 
 ## Why this matters, and prior art
 
