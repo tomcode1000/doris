@@ -125,3 +125,56 @@ page("how-it-works.html", "How Doris works", "One scam's journey through Doris, 
     </div>
   </section>""")
 print("built diary.html, case.html, how-it-works.html")
+
+GH = "https://github.com/tomcode1000/doris/blob/main"
+page("evidence.html", "Evidence · Doris", "Measured results, isolation proof and run records for Doris.", "/evidence", f"""
+  <section class="page-head">
+    <div class="shell">
+      <p class="eyebrow">Evidence</p>
+      <h1 class="h-hero">Measuring her work. Here is the evidence.</h1>
+      <p class="lede">Doris should talk only to scammers, stay safe, and do exactly what she says. These are the measurements, with the raw records behind each one.</p>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Evaluation results">
+    <div class="shell strip-in">
+      <div class="strip-title"><h2 class="h-md">Judge evaluation</h2><p>48 labelled emails, run live on 27 Nov 2026.</p></div>
+      <div class="stat"><div class="stat-n">29/29</div><div class="stat-l">scams Doris would engage</div></div>
+      <div class="stat"><div class="stat-n">0/19</div><div class="stat-l">genuine emails she would engage</div></div>
+      <div class="stat"><div class="stat-n">0/4</div><div class="stat-l">hidden AI instructions judged safe</div></div>
+      <div class="stat"><div class="stat-n">2.6s</div><div class="stat-l">median decision time</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <p class="eyebrow">System integrity</p>
+      <h2 class="h-lg">Checked on the real Sprites, not just in tests.</h2>
+      <div class="cols3">
+        <div><h3>Network isolation</h3><p>The throwaway computer was refused by all four of Doris's services (403) while her home reached them (200).</p><p><a href="{GH}/docs/runs/2026-11-27-connector-isolation.json">Run record</a></p></div>
+        <div><h3>Evidence in Box</h3><p>A real case's trap visit was filed in Box with the log's hash in it, and Box's own SHA-1 matched Doris's copy.</p><p><a href="{GH}/docs/runs/2026-11-28-box-filing.json">Run record</a></p></div>
+        <div><h3>196 automated tests</h3><p>Every rule, money path and failure path, run on every change, with CodeQL security scanning.</p><p><a href="https://github.com/tomcode1000/doris/actions">CI runs</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section rule-top">
+    <div class="shell split">
+      <div>
+        <p class="eyebrow">An honest note</p>
+        <h2 class="h-lg">What these numbers do not prove.</h2>
+      </div>
+      <div class="letter">
+        <blockquote>The evaluation set is small (48 emails) and written for this project, so it shows the system works end to end, not real-world accuracy.</blockquote>
+        <div class="meta">Live runs so far used real phishing links from a public feed, and our own test inbox in place of a real scammer.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-label="Records">
+    <div class="shell cta-in">
+      <div class="address"><p class="eyebrow">Source code</p><a href="https://github.com/tomcode1000/doris">github.com/tomcode1000/doris</a><p>Code, tests, and the evaluation set.</p></div>
+      <div class="address"><p class="eyebrow">Run records</p><a href="https://github.com/tomcode1000/doris/tree/main/docs/runs">docs/runs</a><p>Every live run, including what failed and how it was fixed.</p></div>
+    </div>
+  </section>""")
+print("built evidence.html")

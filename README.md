@@ -7,7 +7,7 @@
 ![Fly.io Sprites](https://img.shields.io/badge/Fly.io-Sprites-7c3aed)
 ![connectors](https://img.shields.io/badge/connectors-AgentMail%20%C2%B7%20DeepSeek%20%C2%B7%20Box%20%C2%B7%20Pinecone-2563eb)
 
-**Live site:** https://doris-home-b62pz.sprites.app · **Demo video:** link added at submission ·
+**Live site:** https://doris-home-b62pz.sprites.app ([evidence page](https://doris-home-b62pz.sprites.app/evidence)) · **Demo video:** link added at submission ·
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/)
 
 Families forward the scam emails their older parents receive to Doris, a fictional
@@ -59,8 +59,11 @@ Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
   socket hung when called from inside the request). It is now launched as a detached process,
   a dirty trap refuses all work until rewound, and Doris skips a link rather than wait more
   than 90 seconds. The Box connector allows upload and read but not edit or delete, so the
-  hash goes in each record's name and body rather than its description. The Evidence page
-  of the site is still being designed; its link currently opens [EVAL.md](docs/EVAL.md).
+  hash goes in each record's name and body rather than its description.
+
+- **Next step:** a fresh inbox and persona per case, so scammers comparing notes cannot
+  recognise Doris. AgentMail's free plan allows 3 inboxes, which this build uses; per-case
+  inboxes need its paid plan.
 
 ## How it works
 
