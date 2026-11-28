@@ -3,19 +3,19 @@
     #root { position: absolute; inset: 0; overflow: hidden; background: #f6f2e9; }
     #s12-fade { position: absolute; inset: 0; }
     #s12-img { position: absolute; left: 0; top: 0; width: 1920px; height: 1400px;
-                 transform-origin: 50% 50%; }
+                 transform-origin: 60% 30%; }
   </style>
   <div id="root" data-composition-id="s12" data-width="1920" data-height="1080">
-    <div id="s12-shot" class="clip" data-start="0" data-duration="4.4" data-layout-allow-overflow>
-      <div id="s12-fade"><img id="s12-img" src="assets/shots/12-landing-addresses.png" alt=""></div>
+    <div id="s12-shot" class="clip" data-start="0" data-duration="10.0" data-layout-allow-overflow>
+      <div id="s12-fade"><img id="s12-img" src="assets/shots/11-landing-rules.png" alt=""></div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s12-img", { y: 0, scale: 1.08 },
-              { y: -40, scale: 1.14, duration: 4.35, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s12-img", { y: 0, scale: 1.0 },
+              { y: -80, scale: 1.12, duration: 9.95, ease: "sine.inOut" }, 0);
     tl.fromTo("#s12-fade", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0);
-    tl.to("#s12-fade", { opacity: 0.0, duration: 0.35, ease: "power1.in" }, 4.00);
+    tl.to("#s12-fade", { opacity: 0.0, duration: 0.35, ease: "power1.in" }, 9.60);
     window.__timelines["s12"] = tl;
   </script>
 </template>

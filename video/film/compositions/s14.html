@@ -1,0 +1,20 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f2e9; }
+    #s14-fade { position: absolute; inset: 0; }
+    #s14-img { position: absolute; left: 0; top: 0; width: 1920px; height: 1400px;
+                 transform-origin: 30% 30%; }
+  </style>
+  <div id="root" data-composition-id="s14" data-width="1920" data-height="1080">
+    <div id="s14-shot" class="clip" data-start="0" data-duration="5.8" data-layout-allow-overflow>
+      <div id="s14-fade"><img id="s14-img" src="assets/shots/13-landing-header.png" alt=""></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s14-img", { y: 0, scale: 1.05 },
+              { y: -0, scale: 1.0, duration: 5.75, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s14-fade", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0);
+    window.__timelines["s14"] = tl;
+  </script>
+</template>

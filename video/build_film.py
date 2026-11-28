@@ -13,22 +13,35 @@ FILM = V / "film"
 shutil.copy(V / "vo" / "guide-track.mp3", FILM / "assets" / "narration.mp3")
 
 # scene: shot file, start, end, pan in px (0..320), scale from, scale to, transform origin
-SCENES = [
-    ("01-landing-top", 0.0, 8.0, 0, 1.00, 1.04, "30% 30%"),
-    ("02-landing-activity", 8.0, 16.0, 300, 1.00, 1.03, "50% 50%"),
-    ("03-landing-addresses", 16.0, 26.0, 120, 1.00, 1.12, "50% 45%"),
-    ("04-diary-letter", 26.0, 44.0, 260, 1.05, 1.25, "45% 35%"),
-    ("05-case-thread", 44.0, 53.0, 200, 1.00, 1.10, "65% 40%"),
-    ("06-case-log", 53.0, 64.0, 160, 1.00, 1.15, "70% 45%"),
-    ("07-how-journey", 64.0, 76.0, 120, 1.00, 1.12, "55% 40%"),
-    ("08-gh-isolation", 76.0, 88.0, 60, 1.10, 1.45, "35% 40%"),
-    ("09-how-keys", 88.0, 102.0, 160, 1.00, 1.10, "50% 40%"),
-    ("10-gh-eval", 102.0, 116.0, 200, 1.05, 1.28, "52% 50%"),
-    ("11-landing-rules", 116.0, 126.0, 80, 1.00, 1.12, "60% 30%"),
-    ("12-landing-addresses", 126.0, 130.4, 40, 1.08, 1.14, "50% 50%"),
-    ("13-landing-header", 130.4, 136.0, 0, 1.05, 1.00, "30% 30%"),
+SHOTS = [  # one per narration cue, in order: shot, pan px, scale from, scale to, origin
+    ("01-landing-top", 0, 1.00, 1.04, "30% 30%"),
+    ("02-landing-activity", 300, 1.00, 1.03, "50% 50%"),
+    ("03-landing-addresses", 120, 1.00, 1.12, "50% 45%"),
+    ("FAMILY", 0, 1.0, 1.0, "50% 50%"),
+    ("04-diary-letter", 260, 1.05, 1.25, "45% 35%"),
+    ("05-case-thread", 200, 1.00, 1.10, "65% 40%"),
+    ("06-case-log", 160, 1.00, 1.15, "70% 45%"),
+    ("07-how-journey", 120, 1.00, 1.12, "55% 40%"),
+    ("08-gh-isolation", 60, 1.10, 1.45, "35% 40%"),
+    ("09-how-keys", 160, 1.00, 1.10, "50% 40%"),
+    ("10-gh-eval", 200, 1.05, 1.28, "52% 50%"),
+    ("11-landing-rules", 80, 1.00, 1.12, "60% 30%"),
+    ("12-landing-addresses", 40, 1.08, 1.14, "50% 50%"),
+    ("13-landing-header", 0, 1.05, 1.00, "30% 30%"),
 ]
-TOTAL = 136.0
+
+
+def cue_starts():
+    rows = re.findall(r"^\| (\d+) \| \w+ \| (\d+):([\d.]+) \| ([\d.]+)s \|", (V / "vo" / "cues.md").read_text(encoding="utf-8"), re.M)
+    return [(int(m) * 60 + float(sec), float(d)) for _, m, sec, d in rows]
+
+
+_c = cue_starts()
+assert len(_c) == len(SHOTS), (len(_c), len(SHOTS))
+TOTAL = round(_c[-1][0] + _c[-1][1] + 2.0, 1)
+_starts = [0.0] + [round(st - 0.5, 2) for st, _ in _c[1:]]
+SCENES = [(shot, _starts[i], (_starts[i + 1] if i + 1 < len(_starts) else TOTAL), pan, s0, s1, o)
+          for i, (shot, pan, s0, s1, o) in enumerate(SHOTS)]
 
 
 def scene_html(i, shot, start, end, pan, s0, s1, origin):
@@ -54,6 +67,59 @@ def scene_html(i, shot, start, end, pan, s0, s1, origin):
               {{ y: -{pan}, scale: {s1}, duration: {dur - 0.05:.2f}, ease: "sine.inOut" }}, 0);
     tl.fromTo("#{sid}-fade", {{ opacity: {1 if i == 1 else 0} }}, {{ opacity: 1, duration: 0.45, ease: "power1.out" }}, 0);
 {fade_out}    window.__timelines["{sid}"] = tl;
+  </script>
+</template>
+"""
+
+
+FAMILY_REASONS = ["Claims an unclaimed inheritance from a late relative",
+                  "Asks for bank details and a processing fee",
+                  "Requests payment via Apple gift cards, a common scam tactic"]  # case-0001, live
+
+
+def family_html(i, dur):
+    sid = f"s{i:02d}"
+    reasons = "".join(f'<li id="{sid}-r{k}">{html.escape(r)}</li>' for k, r in enumerate(FAMILY_REASONS))
+    tw = "\n".join(f'    tl.fromTo("#{sid}-r{k}", {{ opacity: 0, x: -10 }}, {{ opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }}, {1.5 + 0.4 * k});'
+                    for k in range(len(FAMILY_REASONS)))
+    return f"""<template>
+  <style>
+    #root {{ position: absolute; inset: 0; background: #efe9dc; font-family: Inter, sans-serif; color: #1f2722; }}
+    #{sid}-card {{ position: absolute; left: 260px; top: 40px; width: 1400px; background: #fbf8f1;
+                  border: 1px solid #d8d0bf; border-radius: 16px; overflow: hidden; }}
+    #{sid}-head {{ padding: 20px 44px; border-bottom: 1px solid #e6dfd0; font-size: 28px; line-height: 1.5; color: #5f675f; }}
+    #{sid}-head b {{ color: #1f2722; font-weight: 600; }}
+    #{sid}-body {{ padding: 22px 44px 26px; font-size: 30px; line-height: 1.42; }}
+    #{sid}-body .big {{ font: 700 40px/1.2 "EB Garamond", serif; color: #8c3b2a; margin: 8px 0 14px; }}
+    #{sid}-body ul {{ margin: 0 0 16px; padding-left: 30px; color: #3d463f; }}
+    #{sid}-body p {{ margin: 0 0 14px; }}
+    #{sid}-sign {{ font: italic 600 30px/1 "EB Garamond", serif; color: #2e4636; }}
+  </style>
+  <div id="root" data-composition-id="{sid}" data-width="1920" data-height="1080">
+    <div id="{sid}-wrap" class="clip" data-start="0" data-duration="{dur}">
+      <div id="{sid}-card">
+        <div id="{sid}-head"><b>From:</b> Ask Doris &lt;ask-doris@agentmail.to&gt;<br><b>To:</b> you<br><b>Subject:</b> Re: Fwd: URGENT inheritance</div>
+        <div id="{sid}-body">
+          <p>Hello,</p>
+          <div class="big" id="{sid}-big">Thank you for sending this to me. It IS a SCAM.</div>
+          <ul>{reasons}</ul>
+          <p id="{sid}-p1">Please do not reply to it, do not click anything in it, and do not send money or any details. You did exactly the right thing by asking.</p>
+          <p id="{sid}-p2">I have written back to them myself, from my own address, so they will waste their time on me instead of you. They will never see your address.</p>
+          <div id="{sid}-sign">Love, Doris x</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({{ paused: true }});
+    tl.fromTo("#{sid}-card", {{ opacity: 0, y: 30 }}, {{ opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }}, 0.1);
+    tl.fromTo("#{sid}-big", {{ opacity: 0, scale: 0.96 }}, {{ opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }}, 1.2);
+{tw}
+    tl.fromTo("#{sid}-p1", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 2.6);
+    tl.fromTo("#{sid}-p2", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 3.1);
+    tl.fromTo("#{sid}-sign", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 4.1);
+    tl.to("#{sid}-card", {{ y: -8, duration: {dur - 0.1:.2f}, ease: "none" }}, 0.7);
+    window.__timelines["{sid}"] = tl;
   </script>
 </template>
 """
@@ -130,8 +196,9 @@ def captions_html():
 hosts = []
 for i, (shot, start, end, pan, s0, s1, origin) in enumerate(SCENES, 1):
     sid = f"s{i:02d}"
-    (FILM / "compositions" / f"{sid}.html").write_text(scene_html(i, shot, start, end, pan, s0, s1, origin),
-                                                        encoding="utf-8")
+    body = (family_html(i, round(end - start, 2)) if shot == "FAMILY"
+            else scene_html(i, shot, start, end, pan, s0, s1, origin))
+    (FILM / "compositions" / f"{sid}.html").write_text(body, encoding="utf-8")
     hosts.append(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" '
                  f'data-start="{start}" data-duration="{round(end - start, 2)}" data-track-index="1" '
                  f'data-track-kind="graphics" data-width="1920" data-height="1080"></div>')

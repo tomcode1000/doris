@@ -11,41 +11,45 @@ Meet Doris. A fictional eighty-one-year-old, run by an AI agent on Fly dot io Sp
 Forward her a scam, and she tells you, in plain words, whether it is one. Then she deals with them herself.
 
 4
-00:00:26,000 --> 00:00:40,106
-DORIS: Dear Barrister James, well that's a surprise. I didn't know I had a relative with that sort of money. Reg would've said it's too good to be true, but Reg always was a worrier. Which relative was it, dear?
+00:00:24,000 --> 00:00:32,934
+First, she writes back to the family. It is a scam. Don't reply, don't click, don't send a thing. You did the right thing by asking.
 
 5
-00:00:44,000 --> 00:00:50,792
-She writes from her own address. Slow, kind, endless questions. Your family never appears.
+00:00:34,000 --> 00:00:48,106
+DORIS: Dear Barrister James, well that's a surprise. I didn't know I had a relative with that sort of money. Reg would've said it's too good to be true, but Reg always was a worrier. Which relative was it, dear?
 
 6
-00:00:53,000 --> 00:00:59,713
-Every case is on the record. Scammer text is untrusted, links are made unclickable, and every step is hash-chained.
+00:00:52,000 --> 00:01:00,281
+She writes from her own address, as one of four personas, so scammers comparing notes meet different people. Your family never appears.
 
 7
-00:01:04,000 --> 00:01:12,098
-When a scammer sends a link, it opens in a second Sprite: a throwaway computer that rewinds itself to a clean snapshot after every visit.
+00:01:03,000 --> 00:01:09,713
+Every case is on the record. Scammer text is untrusted, links are made unclickable, and every step is hash-chained.
 
 8
-00:01:16,000 --> 00:01:23,367
-It holds no keys. Every one of Doris's services refuses it. Her home gets through; the trap gets four hundred and three.
+00:01:14,000 --> 00:01:22,098
+When a scammer sends a link, it opens in a second Sprite: a throwaway computer that rewinds itself to a clean snapshot after every visit.
 
 9
-00:01:28,000 --> 00:01:38,501
-Keys live only in Sprites connectors: AgentMail for her inbox, DeepSeek for her judgement and her voice, Box for the evidence, Pinecone to spot a repeat campaign.
+00:01:26,000 --> 00:01:33,367
+It holds no keys. Every one of Doris's services refuses it. Her home gets through; the trap gets four hundred and three.
 
 10
-00:01:42,000 --> 00:01:51,169
-Measured: twenty-nine of twenty-nine scams engaged. None of nineteen genuine emails. And an email that gives orders to the AI is never judged safe.
+00:01:38,000 --> 00:01:48,501
+Keys live only in Sprites connectors: AgentMail for her inbox, DeepSeek for her judgement and her voice, Box for the evidence, Pinecone to spot a repeat campaign.
 
 11
-00:01:56,000 --> 00:02:03,393
-Daisy, the phone granny, talked to scammers. Doris clicks their links, keeps the evidence, and never sends a penny.
+00:01:52,000 --> 00:02:01,169
+Measured: twenty-nine of twenty-nine scams engaged. None of nineteen genuine emails. And an email that gives orders to the AI is never judged safe.
 
 12
-00:02:06,000 --> 00:02:09,892
-DORIS: Go on then, dear. Try to scam me.
+00:02:06,000 --> 00:02:13,393
+Daisy, the phone granny, talked to scammers. Doris clicks their links, keeps the evidence, and never sends a penny.
 
 13
-00:02:10,392 --> 00:02:13,736
+00:02:16,000 --> 00:02:19,892
+DORIS: Go on then, dear. Try to scam me.
+
+14
+00:02:20,500 --> 00:02:23,844
 Doris. Built on Fly dot io Sprites.
