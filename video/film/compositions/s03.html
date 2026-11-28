@@ -1,21 +1,41 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f2e9; }
-    #s03-fade { position: absolute; inset: 0; }
-    #s03-img { position: absolute; left: 0; top: 0; width: 1920px; height: 1400px;
-                 transform-origin: 50% 45%; }
+    #root { position: absolute; inset: 0; background: #efe9dc; font-family: Inter, sans-serif; color: #1f2722; }
+    #s03-card { position: absolute; left: 260px; top: 190px; width: 1400px; background: #ffffff;
+                  border: 1px solid #d8d0bf; border-radius: 16px; overflow: hidden; }
+    #s03-head { padding: 20px 44px; border-bottom: 1px solid #e6dfd0; font-size: 28px; line-height: 1.5; color: #5f675f; }
+    #s03-head b { color: #1f2722; font-weight: 600; }
+    #s03-body { padding: 22px 44px 28px; font-size: 30px; line-height: 1.42; }
+    #s03-note { font-size: 34px; margin: 0 0 18px; }
+    #s03-fwd { border-left: 4px solid #d8d0bf; padding: 6px 0 6px 24px; color: #3d463f; font-size: 28px; }
+    #s03-fwd .meta { color: #5f675f; font-size: 28px; margin-bottom: 10px; }
+    #s03-send { position: absolute; right: 44px; bottom: 26px; padding: 12px 26px; border-radius: 999px;
+                  background: #2e4636; color: #fff; font: 600 28px/1 Inter, sans-serif; }
   </style>
   <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
-    <div id="s03-shot" class="clip" data-start="0" data-duration="8.0" data-layout-allow-overflow>
-      <div id="s03-fade"><img id="s03-img" src="assets/shots/03-landing-addresses.png" alt=""></div>
+    <div id="s03-wrap" class="clip" data-start="0" data-duration="8.0">
+      <div id="s03-card">
+        <div id="s03-head"><b>From:</b> Mum &lt;mum@example.com&gt;<br><b>To:</b> ask-doris@agentmail.to<br><b>Subject:</b> Fwd: URGENT inheritance</div>
+        <div id="s03-body">
+          <p id="s03-note">Doris, is this real? I don't want to get it wrong. x</p>
+          <div id="s03-fwd">
+            <div class="meta">Forwarded message from Barrister James</div>
+            Your late relative left you 4.5 million USD. Send your bank details and a 250 USD fee in Apple gift cards.
+          </div>
+          <div style="height: 70px"></div>
+        </div>
+        <div id="s03-send">Send</div>
+      </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s03-img", { y: 0, scale: 1.0 },
-              { y: -120, scale: 1.12, duration: 7.95, ease: "sine.inOut" }, 0);
-    tl.fromTo("#s03-fade", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0);
-    tl.to("#s03-fade", { opacity: 0.0, duration: 0.35, ease: "power1.in" }, 7.60);
+    tl.fromTo("#s03-card", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.1);
+    tl.fromTo("#s03-note", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+    tl.fromTo("#s03-fwd", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 0.8);
+    tl.fromTo("#s03-body", { y: 0 }, { y: -10, duration: 6.40, ease: "none" }, 1.8);
+    tl.fromTo("#s03-send", { scale: 1 }, { scale: 0.92, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, 6.60);
+    tl.to("#s03-card", { y: -14, opacity: 0, duration: 0.45, ease: "power2.in" }, 7.00);
     window.__timelines["s03"] = tl;
   </script>
 </template>

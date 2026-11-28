@@ -8,7 +8,7 @@ this table says what is on screen for each line.
 |---|---|---|---|
 | 01 | 0:00.5 | Narrator | Landing page, top |
 | 02 | 0:08.0 | Narrator | Portrait and the "current activity" band |
-| 03 | 0:16.0 | Narrator | The two addresses band |
+| 03 | 0:16.0 | Narrator | Mum forwards the scam to ask-doris (email card) |
 | 04 | 0:24.0 | Narrator | Doris's real reply to the family (email card) |
 | 05 | 0:34.0 | Doris | Diary: her letter to the scammer |
 | 06 | 0:52.0 | Narrator | Case file: correspondence (personas mentioned) |

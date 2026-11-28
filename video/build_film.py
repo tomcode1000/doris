@@ -16,7 +16,7 @@ shutil.copy(V / "vo" / "guide-track.mp3", FILM / "assets" / "narration.mp3")
 SHOTS = [  # one per narration cue, in order: shot, pan px, scale from, scale to, origin
     ("01-landing-top", 0, 1.00, 1.04, "30% 30%"),
     ("02-landing-activity", 300, 1.00, 1.03, "50% 50%"),
-    ("03-landing-addresses", 120, 1.00, 1.12, "50% 45%"),
+    ("FORWARD", 0, 1.0, 1.0, "50% 50%"),
     ("FAMILY", 0, 1.0, 1.0, "50% 50%"),
     ("04-diary-letter", 260, 1.05, 1.25, "45% 35%"),
     ("05-case-thread", 200, 1.00, 1.10, "65% 40%"),
@@ -125,6 +125,52 @@ def family_html(i, dur):
 """
 
 
+def forward_html(i, dur):
+    sid = f"s{i:02d}"
+    return f"""<template>
+  <style>
+    #root {{ position: absolute; inset: 0; background: #efe9dc; font-family: Inter, sans-serif; color: #1f2722; }}
+    #{sid}-card {{ position: absolute; left: 260px; top: 190px; width: 1400px; background: #ffffff;
+                  border: 1px solid #d8d0bf; border-radius: 16px; overflow: hidden; }}
+    #{sid}-head {{ padding: 20px 44px; border-bottom: 1px solid #e6dfd0; font-size: 28px; line-height: 1.5; color: #5f675f; }}
+    #{sid}-head b {{ color: #1f2722; font-weight: 600; }}
+    #{sid}-body {{ padding: 22px 44px 28px; font-size: 30px; line-height: 1.42; }}
+    #{sid}-note {{ font-size: 34px; margin: 0 0 18px; }}
+    #{sid}-fwd {{ border-left: 4px solid #d8d0bf; padding: 6px 0 6px 24px; color: #3d463f; font-size: 28px; }}
+    #{sid}-fwd .meta {{ color: #5f675f; font-size: 28px; margin-bottom: 10px; }}
+    #{sid}-send {{ position: absolute; right: 44px; bottom: 26px; padding: 12px 26px; border-radius: 999px;
+                  background: #2e4636; color: #fff; font: 600 28px/1 Inter, sans-serif; }}
+  </style>
+  <div id="root" data-composition-id="{sid}" data-width="1920" data-height="1080">
+    <div id="{sid}-wrap" class="clip" data-start="0" data-duration="{dur}">
+      <div id="{sid}-card">
+        <div id="{sid}-head"><b>From:</b> Mum &lt;mum@example.com&gt;<br><b>To:</b> ask-doris@agentmail.to<br><b>Subject:</b> Fwd: URGENT inheritance</div>
+        <div id="{sid}-body">
+          <p id="{sid}-note">Doris, is this real? I don't want to get it wrong. x</p>
+          <div id="{sid}-fwd">
+            <div class="meta">Forwarded message from Barrister James</div>
+            Your late relative left you 4.5 million USD. Send your bank details and a 250 USD fee in Apple gift cards.
+          </div>
+          <div style="height: 70px"></div>
+        </div>
+        <div id="{sid}-send">Send</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({{ paused: true }});
+    tl.fromTo("#{sid}-card", {{ opacity: 0, y: 30 }}, {{ opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }}, 0.1);
+    tl.fromTo("#{sid}-note", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 0.8);
+    tl.fromTo("#{sid}-fwd", {{ opacity: 0, x: -12 }}, {{ opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }}, 0.8);
+    tl.fromTo("#{sid}-body", {{ y: 0 }}, {{ y: -10, duration: {max(1.0, dur - 1.6):.2f}, ease: "none" }}, 1.8);
+    tl.fromTo("#{sid}-send", {{ scale: 1 }}, {{ scale: 0.92, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }}, {max(1.0, dur - 1.4):.2f});
+    tl.to("#{sid}-card", {{ y: -14, opacity: 0, duration: 0.45, ease: "power2.in" }}, {max(1.2, dur - 1.0):.2f});
+    window.__timelines["{sid}"] = tl;
+  </script>
+</template>
+"""
+
+
 def srt_cues():
     text = (V / "vo" / "narration.srt").read_text(encoding="utf-8")
     out = []
@@ -196,8 +242,12 @@ def captions_html():
 hosts = []
 for i, (shot, start, end, pan, s0, s1, origin) in enumerate(SCENES, 1):
     sid = f"s{i:02d}"
-    body = (family_html(i, round(end - start, 2)) if shot == "FAMILY"
-            else scene_html(i, shot, start, end, pan, s0, s1, origin))
+    if shot == "FAMILY":
+        body = family_html(i, round(end - start, 2))
+    elif shot == "FORWARD":
+        body = forward_html(i, round(end - start, 2))
+    else:
+        body = scene_html(i, shot, start, end, pan, s0, s1, origin)
     (FILM / "compositions" / f"{sid}.html").write_text(body, encoding="utf-8")
     hosts.append(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" '
                  f'data-start="{start}" data-duration="{round(end - start, 2)}" data-track-index="1" '
