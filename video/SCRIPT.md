@@ -1,8 +1,8 @@
 # Demo video: shot list
 
-Narration: `video/vo/guide-track.mp3` (2:14), subtitles `video/vo/narration.srt`,
-timings `video/vo/cues.md`. Record the screen at 1920×1080, browser zoom 100%,
-one clip per row, then lay the clips under the guide track in CapCut.
+Narration: `video/vo/guide-track.mp3` (2:24), subtitles `video/vo/narration.srt`,
+timings `video/vo/cues.md`. The finished video is built from these cues in `video/film` (HyperFrames);
+this table says what is on screen for each line.
 
 | Cue | Starts | Voice | On screen |
 |---|---|---|---|
