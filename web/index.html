@@ -28,7 +28,6 @@
   <section class="hero">
     <div class="shell hero-grid">
       <div>
-        <p class="eyebrow">Doris</p>
         <h1 class="h-hero">A warm, tireless 81‑year‑old AI keeping scammers busy so your parents don't have to.</h1>
         <p class="lede">Forward the scam emails your parents receive to Doris. She tells you whether it's a scam, then writes back to the scammer herself: slowly, kindly, and with nothing real to give.</p>
         <div class="hero-actions">
@@ -96,6 +95,25 @@
         <li><span class="n">3</span><div><b>Never threatens anyone.</b><span>She stays polite, chatty and patient.</span></div></li>
         <li><span class="n">4</span><div><b>Never runs anything a scammer sends.</b><span>Downloads are recorded, never opened.</span></div></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="section rule-top" id="try">
+    <div class="shell split">
+      <div>
+        <p class="eyebrow">Try it now</p>
+        <h2 class="h-lg">Paste a suspicious email. See what Doris does.</h2>
+        <p class="lede">She decides whether it is a scam, says why, and drafts the reply she would send the scammer. Nothing is sent, nothing is stored, and no link is opened.</p>
+      </div>
+      <form class="try" id="try-form">
+        <label for="try-text">The email</label>
+        <textarea id="try-text" rows="8" maxlength="4000" placeholder="Dear customer, your parcel is held because of an unpaid customs fee of 1.99 GBP. Pay within 24 hours at …"></textarea>
+        <div class="try-actions">
+          <button class="btn btn-primary" type="submit" id="try-go">Ask Doris</button>
+          <button class="btn btn-quiet" type="button" id="try-sample">Use a sample scam</button>
+        </div>
+        <div class="try-out" id="try-out" aria-live="polite"></div>
+      </form>
     </div>
   </section>
 

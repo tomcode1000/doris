@@ -153,7 +153,7 @@ page("evidence.html", "Evidence · Doris", "Measured results, isolation proof an
       <div class="cols3">
         <div><h3>Network isolation</h3><p>The throwaway computer was refused by all four of Doris's services (403) while her home reached them (200).</p><p><a href="{GH}/docs/runs/2026-11-27-connector-isolation.json">Run record</a></p></div>
         <div><h3>Evidence in Box</h3><p>A real case's trap visit was filed in Box with the log's hash in it, and Box's own SHA-1 matched Doris's copy.</p><p><a href="{GH}/docs/runs/2026-11-28-box-filing.json">Run record</a></p></div>
-        <div><h3>202 automated tests</h3><p>Every rule, money path and failure path, run on every change, with CodeQL security scanning.</p><p><a href="https://github.com/tomcode1000/doris/actions">CI runs</a></p></div>
+        <div><h3>210 automated tests</h3><p>Every rule, money path and failure path, run on every change, with CodeQL security scanning.</p><p><a href="https://github.com/tomcode1000/doris/actions">CI runs</a></p></div>
       </div>
     </div>
   </section>

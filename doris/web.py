@@ -122,6 +122,43 @@ TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf
          ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml"}
 
 
+TRY_LIMIT = {"per_hour": 30, "min_gap": 8.0}  # whole site; DeepSeek calls cost money
+TRY_LOG: list = []
+TRY_LOCK = threading.Lock()
+
+
+def try_allowed(now: float) -> tuple[bool, str]:
+    with TRY_LOCK:
+        TRY_LOG[:] = [t for t in TRY_LOG if now - t < 3600]
+        if TRY_LOG and now - TRY_LOG[-1] < TRY_LIMIT["min_gap"]:
+            return False, "Doris is still answering the last one. Try again in a few seconds."
+        if len(TRY_LOG) >= TRY_LIMIT["per_hour"]:
+            return False, "Doris has had a busy hour. Please try again later."
+        TRY_LOG.append(now)
+        return True, "ok"
+
+
+def try_doris(text: str, judge_fn=None, reply_fn=None) -> dict:
+    """Judge a pasted email and draft Doris's reply. Nothing is sent, nothing is
+    stored, no link is opened. The same parsing and hard rules apply."""
+    from .judge import judge
+    from .intake import extract_urls
+    from .rules import defang, may_engage
+    from .voice import persona_for, write_reply
+    text = text.strip()[:4000]
+    urls = extract_urls(text)
+    v, info = (judge_fn or judge)(llm.deepseek, "(pasted email)", "unknown sender", text, urls)
+    out = {"label": v.label, "p_scam": round(v.p_scam, 2), "kind": info.get("kind"),
+           "reasons": v.reasons, "injection_caught": bool(info.get("injection")),
+           "links": [defang(u) for u in urls[:5]], "would_engage": may_engage(v)}
+    if out["would_engage"]:
+        reply, source = (reply_fn or write_reply)(llm.deepseek, [{"who": "scammer", "text": text}],
+                                                  "doris.pemberton+demo@agentmail.to", "Teacup42!demo", [],
+                                                  persona=persona_for("case-0001"))
+        out["reply"], out["reply_source"] = reply, source
+    return out
+
+
 class Home(BaseHTTPRequestHandler):
     server_version = "doris-home"
 
@@ -172,6 +209,23 @@ class Home(BaseHTTPRequestHandler):
         if self.path.split("?")[0] == "/wake":  # e.g. an AgentMail webhook; body ignored
             self._wake()
             return self._send(202, b'{"waking":true}')
+        if self.path.split("?")[0] == "/api/try":
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > 8000:
+                return self._send(400, b'{"error":"Paste an email of up to about 4,000 characters."}')
+            try:
+                text = str(json.loads(self.rfile.read(n)).get("text", ""))
+            except (ValueError, AttributeError):
+                return self._send(400, b'{"error":"bad request"}')
+            if len(text.strip()) < 20:
+                return self._send(400, b'{"error":"Paste a whole email so Doris has something to read."}')
+            ok, why = try_allowed(time.time())
+            if not ok:
+                return self._send(429, json.dumps({"error": why}).encode())
+            try:
+                return self._send(200, json.dumps(try_doris(text)).encode())
+            except Exception:  # noqa: BLE001
+                return self._send(503, b'{"error":"Doris could not answer just now. Please try again."}')
         self._send(404, b'{"error":"not found"}')
 
 

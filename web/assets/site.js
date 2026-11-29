@@ -151,7 +151,49 @@
     return wrap;
   }
 
+  // ---------- try Doris (landing) ----------
+  const SAMPLE = "Dear customer, your parcel could not be delivered because of an unpaid customs fee of 1.99 GBP. " +
+    "Pay within 24 hours or it will be returned to the sender: https://parcel-fee.test/pay";
+  function tryDoris() {
+    const form = document.getElementById("try-form");
+    if (!form) return;
+    const box = document.getElementById("try-text");
+    const out = document.getElementById("try-out");
+    const go = document.getElementById("try-go");
+    document.getElementById("try-sample").addEventListener("click", () => { box.value = SAMPLE; box.focus(); });
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      go.disabled = true; go.textContent = "Doris is reading…";
+      out.replaceChildren(el("p", "small", "Putting her glasses on…"));
+      try {
+        const r = await fetch("/api/try", { method: "POST", headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify({ text: box.value }) });
+        const d = await r.json();
+        out.replaceChildren();
+        if (!r.ok) { out.append(el("p", "small", d.error || "Something went wrong.")); return; }
+        const v = el("div", "verdict");
+        const label = d.label === "scam" ? "Scam" : d.label === "suspicious" ? "Suspicious" : "Looks safe";
+        v.append(el("span", "badge " + d.label, label), el("span", "small", Math.round(d.p_scam * 100) + "% sure it is a scam"));
+        out.append(v);
+        const ul = el("ul");
+        for (const r0 of d.reasons || []) ul.append(el("li", null, r0));
+        if (d.injection_caught) ul.append(el("li", null, "It also tried to give orders to the AI. Doris ignored them."));
+        out.append(ul);
+        if (d.reply) {
+          out.append(el("p", "small", "The reply Doris would send the scammer (not sent):"), el("div", "draft", d.reply));
+        } else {
+          out.append(el("p", "small", "Doris only writes to senders she is sure are scammers, so she would not reply to this one."));
+        }
+      } catch (e) {
+        out.replaceChildren(el("p", "small", "Doris could not answer just now. Please try again."));
+      } finally {
+        go.disabled = false; go.textContent = "Ask Doris";
+      }
+    });
+  }
+
   const page = document.body.dataset.page;
+  if (page === "landing") tryDoris();
   if (page === "landing") landing();
   if (page === "diary") diary();
   if (page === "case") caseFile();

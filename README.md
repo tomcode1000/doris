@@ -19,7 +19,7 @@ none of her services. Everything she does is published in a public, hash-chained
 
 > O2's Daisy (2024) talked to phone scammers. Doris clicks their links, keeps the evidence, and never sends a penny.
 
-**Try it:** forward a scam to **ask-doris@agentmail.to**, or try to scam Doris yourself at
+**Try it:** paste any suspicious email into the [Try Doris box](https://doris-home-b62pz.sprites.app/#try) on the site to see her verdict and the reply she would write (nothing is sent), or forward a scam to **ask-doris@agentmail.to**, or try to scam Doris yourself at
 **doris.pemberton@agentmail.to**, then watch [her diary](https://doris-home-b62pz.sprites.app/diary).
 She checks her inboxes every 10 minutes.
 
