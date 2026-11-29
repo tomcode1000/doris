@@ -127,4 +127,4 @@ Deploying to your own Sprites: `SPRITE_ORG=<org> bash scripts/deploy.sh doris-ho
 ## Credits
 
 Site pages were designed in Google Flow from written briefs ([prompts](docs/design/flow-prompts.md))
-and rebuilt in code. Narration uses Fish Audio library voices. Doris and her portrait are fictional.
+and rebuilt in code. Narration uses Fish Audio library voices. Music: "Easy Lemon" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Doris and her portrait are fictional.

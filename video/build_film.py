@@ -14,20 +14,20 @@ shutil.copy(V / "vo" / "guide-track.mp3", FILM / "assets" / "narration.mp3")
 
 # scene: shot file, start, end, pan in px (0..320), scale from, scale to, transform origin
 SHOTS = [  # one per narration cue, in order: shot, pan px, scale from, scale to, origin
-    ("01-landing-top", 0, 1.00, 1.04, "30% 30%"),
-    ("02-landing-activity", 300, 1.00, 1.03, "50% 50%"),
+    ("01-landing-top", 0, 1.0, 1.02, "30% 30%"),
+    ("02-landing-activity", 160, 1.0, 1.01, "50% 50%"),
     ("FORWARD", 0, 1.0, 1.0, "50% 50%"),
     ("FAMILY", 0, 1.0, 1.0, "50% 50%"),
-    ("04-diary-letter", 260, 1.05, 1.25, "45% 35%"),
-    ("05-case-thread", 200, 1.00, 1.10, "65% 40%"),
-    ("06-case-log", 160, 1.00, 1.15, "70% 45%"),
-    ("07-how-journey", 120, 1.00, 1.12, "55% 40%"),
-    ("08-gh-isolation", 60, 1.10, 1.45, "35% 40%"),
-    ("09-how-keys", 160, 1.00, 1.10, "50% 40%"),
-    ("10-gh-eval", 200, 1.05, 1.28, "52% 50%"),
-    ("11-landing-rules", 80, 1.00, 1.12, "60% 30%"),
-    ("12-landing-addresses", 40, 1.08, 1.14, "50% 50%"),
-    ("13-landing-header", 0, 1.05, 1.00, "30% 30%"),
+    ("04-diary-letter", 160, 1.0, 1.08, "45% 35%"),
+    ("05-case-thread", 160, 1.0, 1.04, "65% 40%"),
+    ("06-case-log", 160, 1.0, 1.06, "70% 45%"),
+    ("07-how-journey", 120, 1.0, 1.05, "55% 40%"),
+    ("08-gh-isolation", 60, 1.0, 1.08, "35% 40%"),
+    ("09-how-keys", 160, 1.0, 1.04, "50% 40%"),
+    ("10-gh-eval", 160, 1.0, 1.08, "52% 50%"),
+    ("11-landing-rules", 80, 1.0, 1.05, "60% 30%"),
+    ("12-landing-addresses", 40, 1.0, 1.02, "50% 50%"),
+    ("13-landing-header", 0, 1.03, 1.0, "30% 30%"),
 ]
 
 
@@ -39,7 +39,8 @@ def cue_starts():
 _c = cue_starts()
 assert len(_c) == len(SHOTS), (len(_c), len(SHOTS))
 TOTAL = round(_c[-1][0] + _c[-1][1] + 2.0, 1)
-_starts = [0.0] + [round(st - 0.5, 2) for st, _ in _c[1:]]
+XF = 0.6  # crossfade length
+_starts = [0.0] + [round(st - 0.35, 2) for st, _ in _c[1:]]
 SCENES = [(shot, _starts[i], (_starts[i + 1] if i + 1 < len(_starts) else TOTAL), pan, s0, s1, o)
           for i, (shot, pan, s0, s1, o) in enumerate(SHOTS)]
 
@@ -47,7 +48,7 @@ SCENES = [(shot, _starts[i], (_starts[i + 1] if i + 1 < len(_starts) else TOTAL)
 def scene_html(i, shot, start, end, pan, s0, s1, origin):
     sid = f"s{i:02d}"
     dur = round(end - start, 2)
-    fade_out = "" if i == len(SCENES) else (
+    fade_out = "" if True else (
         f'    tl.to("#{sid}-fade", {{ opacity: 0.0, duration: 0.35, ease: "power1.in" }}, {dur - 0.4:.2f});\n')
     return f"""<template>
   <style>
@@ -65,7 +66,7 @@ def scene_html(i, shot, start, end, pan, s0, s1, origin):
     const tl = gsap.timeline({{ paused: true }});
     tl.fromTo("#{sid}-img", {{ y: 0, scale: {s0} }},
               {{ y: -{pan}, scale: {s1}, duration: {dur - 0.05:.2f}, ease: "sine.inOut" }}, 0);
-    tl.fromTo("#{sid}-fade", {{ opacity: {1 if i == 1 else 0} }}, {{ opacity: 1, duration: 0.45, ease: "power1.out" }}, 0);
+    tl.fromTo("#{sid}-fade", {{ opacity: {1 if i == 1 else 0} }}, {{ opacity: 1, duration: 0.6, ease: "sine.inOut" }}, 0);
 {fade_out}    window.__timelines["{sid}"] = tl;
   </script>
 </template>
@@ -116,7 +117,7 @@ def family_html(i, dur):
     tl.fromTo("#{sid}-big", {{ opacity: 0, scale: 0.96 }}, {{ opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }}, 1.2);
 {tw}
     tl.fromTo("#{sid}-p1", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 2.6);
-    tl.fromTo("#{sid}-p2", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 3.1);
+    tl.fromTo("#{sid}-p2", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 2.7);
     tl.fromTo("#{sid}-sign", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 4.1);
     tl.to("#{sid}-card", {{ y: -8, duration: {dur - 0.1:.2f}, ease: "none" }}, 0.7);
     window.__timelines["{sid}"] = tl;
@@ -161,7 +162,7 @@ def forward_html(i, dur):
     const tl = gsap.timeline({{ paused: true }});
     tl.fromTo("#{sid}-card", {{ opacity: 0, y: 30 }}, {{ opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }}, 0.1);
     tl.fromTo("#{sid}-note", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4 }}, 0.8);
-    tl.fromTo("#{sid}-fwd", {{ opacity: 0, x: -12 }}, {{ opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }}, 0.8);
+    tl.fromTo("#{sid}-fwd", {{ opacity: 0, x: -12 }}, {{ opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }}, 0.4);
     tl.fromTo("#{sid}-body", {{ y: 0 }}, {{ y: -10, duration: {max(1.0, dur - 1.6):.2f}, ease: "none" }}, 1.8);
     tl.fromTo("#{sid}-send", {{ scale: 1 }}, {{ scale: 0.92, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }}, {max(1.0, dur - 1.4):.2f});
     tl.to("#{sid}-card", {{ y: -14, opacity: 0, duration: 0.45, ease: "power2.in" }}, {max(1.2, dur - 1.0):.2f});
@@ -242,16 +243,17 @@ def captions_html():
 hosts = []
 for i, (shot, start, end, pan, s0, s1, origin) in enumerate(SCENES, 1):
     sid = f"s{i:02d}"
+    hs = max(0.0, round(start - (XF if i > 1 else 0), 2))  # host starts early to crossfade
     if shot == "FAMILY":
-        body = family_html(i, round(end - start, 2))
+        body = family_html(i, round(end - hs, 2))
     elif shot == "FORWARD":
-        body = forward_html(i, round(end - start, 2))
+        body = forward_html(i, round(end - hs, 2))
     else:
-        body = scene_html(i, shot, start, end, pan, s0, s1, origin)
+        body = scene_html(i, shot, hs, end, pan, s0, s1, origin)
     (FILM / "compositions" / f"{sid}.html").write_text(body, encoding="utf-8")
     hosts.append(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" '
-                 f'data-start="{start}" data-duration="{round(end - start, 2)}" data-track-index="1" '
-                 f'data-track-kind="graphics" data-width="1920" data-height="1080"></div>')
+                 f'data-start="{hs}" data-duration="{round(end - hs, 2)}" data-track-index="{1 + (i + 1) % 2}" '
+                 f'data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: {i}"></div>')
 (FILM / "compositions" / "captions.html").write_text(captions_html(), encoding="utf-8")
 
 (FILM / "index.html").write_text(f"""<!doctype html>
@@ -268,8 +270,11 @@ for i, (shot, start, end, pan, s0, s1, origin) in enumerate(SCENES, 1):
 {chr(10).join(hosts)}
       <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html"
            data-start="0" data-duration="{TOTAL}" data-track-index="2" data-track-kind="captions"
-           data-width="1920" data-height="1080" style="z-index: 10"></div>
+           data-width="1920" data-height="1080" style="z-index: 100"></div>
       <audio id="narration" src="assets/narration.mp3" data-start="0" data-track-index="3"></audio>
+      <!-- "Easy Lemon" by Kevin MacLeod (incompetech.com), CC BY 4.0 -->
+      <audio id="music" src="assets/music/EasyLemon.mp3" data-start="0" data-duration="{TOTAL}" data-track-index="4"
+             data-volume="0.13" data-fade-in="1.5" data-fade-out="3"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {{}};

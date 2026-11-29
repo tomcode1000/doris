@@ -14,7 +14,7 @@ GH = "https://github.com/tomcode1000/doris/blob/main"
 # name, url, css anchor (None = top of page), offset above anchor
 SHOTS = [
     ("01-landing-top", f"{SITE}/", None, 0),
-    ("02-landing-activity", f"{SITE}/", ".strip", 520),
+    ("02-landing-activity", f"{SITE}/", ".strip", 420),
     ("03-landing-addresses", f"{SITE}/", ".cta", 260),
     ("04-diary-letter", f"{SITE}/diary", ".entry.letter-entry", 260),
     ("05-case-thread", f"{SITE}/case?id=case-0001", "#thread", 200),
@@ -30,7 +30,7 @@ SHOTS = [
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    page = b.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+    page = b.new_page(viewport={"width": 1536, "height": 864}, device_scale_factor=1.25)  # a 1920 laptop at 125%
     for name, url, anchor, above in SHOTS:
         page.goto(url, wait_until="networkidle", timeout=90000)
         page.wait_for_timeout(1500)  # fonts and live data
@@ -40,8 +40,8 @@ with sync_playwright() as p:
             top = page.eval_on_selector(anchor, "e => e.getBoundingClientRect().top + window.scrollY")
             top = max(0, int(top) - above)
         height = page.evaluate("document.documentElement.scrollHeight")
-        top = min(top, max(0, height - 1400))
+        top = min(top, max(0, height - 1120))
         page.screenshot(path=str(OUT / f"{name}.png"), full_page=True,
-                        clip={"x": 0, "y": top, "width": 1920, "height": 1400})
+                        clip={"x": 0, "y": top, "width": 1536, "height": 1120})
         print(name, "top", top, "page", height)
     b.close()

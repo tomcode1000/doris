@@ -6,16 +6,15 @@
                  transform-origin: 30% 30%; }
   </style>
   <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
-    <div id="s01-shot" class="clip" data-start="0" data-duration="7.5" data-layout-allow-overflow>
+    <div id="s01-shot" class="clip" data-start="0" data-duration="7.15" data-layout-allow-overflow>
       <div id="s01-fade"><img id="s01-img" src="assets/shots/01-landing-top.png" alt=""></div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s01-img", { y: 0, scale: 1.0 },
-              { y: -0, scale: 1.04, duration: 7.45, ease: "sine.inOut" }, 0);
-    tl.fromTo("#s01-fade", { opacity: 1 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0);
-    tl.to("#s01-fade", { opacity: 0.0, duration: 0.35, ease: "power1.in" }, 7.10);
+              { y: -0, scale: 1.02, duration: 7.10, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s01-fade", { opacity: 1 }, { opacity: 1, duration: 0.6, ease: "sine.inOut" }, 0);
     window.__timelines["s01"] = tl;
   </script>
 </template>

@@ -21,20 +21,20 @@ const VOICE = {
 
 // [cue, speaker, planned start (s), text, speed] — pictures for each cue are in video/SCRIPT.md
 const CUES = [
-  ['01', 'narrator', 0.5, 'Every year, older people lose billions to email scams. Their children usually find out afterwards.', 0.97],
-  ['02', 'narrator', 8.0, 'Meet Doris. A fictional eighty-one-year-old, run by an AI agent on Fly dot io Sprites.', 0.97],
-  ['03', 'narrator', 16.0, 'Forward her a scam, and she tells you, in plain words, whether it is one. Then she deals with them herself.', 1.0],
-  ['04', 'narrator', 24.0, "First, she writes back to the family. It is a scam. Don't reply, don't click, don't send a thing. You did the right thing by asking.", 1.0],
-  ['05', 'doris', 34.0, "Dear Barrister James, well that's a surprise. I didn't know I had a relative with that sort of money. Reg would've said it's too good to be true, but Reg always was a worrier. Which relative was it, dear?", 0.92],
-  ['06', 'narrator', 52.0, 'She writes from her own address, as one of four personas, so scammers comparing notes meet different people. Your family never appears.', 1.0],
-  ['07', 'narrator', 63.0, 'Every case is on the record. Scammer text is untrusted, links are made unclickable, and every step is hash-chained.', 1.0],
-  ['08', 'narrator', 74.0, 'When a scammer sends a link, it opens in a second Sprite: a throwaway computer that rewinds itself to a clean snapshot after every visit.', 1.0],
-  ['09', 'narrator', 86.0, "It holds no keys. Every one of Doris's services refuses it. Her home gets through; the trap gets four hundred and three.", 1.0],
-  ['10', 'narrator', 98.0, 'Keys live only in Sprites connectors: AgentMail for her inbox, DeepSeek for her judgement and her voice, Box for the evidence, Pinecone to spot a repeat campaign.', 1.0],
-  ['11', 'narrator', 112.0, 'Measured: twenty-nine of twenty-nine scams engaged. None of nineteen genuine emails. And an email that gives orders to the AI is never judged safe.', 1.0],
-  ['12', 'narrator', 126.0, 'Daisy, the phone granny, talked to scammers. Doris clicks their links, keeps the evidence, and never sends a penny.', 0.97],
-  ['13', 'doris', 136.0, 'Go on then, dear. Try to scam me.', 0.9],
-  ['14', 'narrator', 140.5, 'Doris. Built on Fly dot io Sprites.', 0.95],
+  ['01', 'narrator', 0.6, 'Every year, older people lose billions to email scams. Their children usually find out afterwards.', 0.97],
+  ['02', 'narrator', 0, 'Meet Doris. A fictional eighty-one-year-old, run by an AI agent on Fly dot io Sprites.', 0.97],
+  ['03', 'narrator', 0, 'Forward her a scam, and she tells you, in plain words, whether it is one. Then she deals with them herself.', 1.0],
+  ['04', 'narrator', 0, "First, she writes back to the family. It is a scam. Don't reply, don't click, don't send a thing. You did the right thing by asking.", 1.0],
+  ['05', 'doris', 0, "Dear Barrister James, well that's a surprise. I didn't know I had a relative with that sort of money. Reg would've said it's too good to be true, but Reg always was a worrier. Which relative was it, dear?", 0.92],
+  ['06', 'narrator', 0, 'She writes from her own address, as one of four personas, so scammers comparing notes meet different people. Your family never appears.', 1.0],
+  ['07', 'narrator', 0, 'Every case is on the record. Scammer text is untrusted, links are made unclickable, and every step is hash-chained.', 1.0],
+  ['08', 'narrator', 0, 'When a scammer sends a link, it opens in a second Sprite: a throwaway computer that rewinds itself to a clean snapshot after every visit.', 1.0],
+  ['09', 'narrator', 0, "It holds no keys. Every one of Doris's services refuses it. Her home gets through; the trap gets four hundred and three.", 1.0],
+  ['10', 'narrator', 0, 'Keys live only in Sprites connectors: AgentMail for her inbox, DeepSeek for her judgement and her voice, Box for the evidence, Pinecone to spot a repeat campaign.', 1.0],
+  ['11', 'narrator', 0, 'Measured: twenty-nine of twenty-nine scams engaged. None of nineteen genuine emails. And an email that gives orders to the AI is never judged safe.', 1.0],
+  ['12', 'narrator', 0, 'Daisy, the phone granny, talked to scammers. Doris clicks their links, keeps the evidence, and never sends a penny.', 0.97],
+  ['13', 'doris', 0, 'Go on then, dear. Try to scam me.', 0.9],
+  ['14', 'narrator', 0, 'Doris. Built on Fly dot io Sprites.', 0.95],
 ];
 
 async function tts(text, ref, speed) {
@@ -68,7 +68,7 @@ for (const [cue, who, planned, text, speed] of CUES) {
   } else process.stdout.write(`cue ${cue} cached… `);
   execFileSync('ffmpeg', ['-y', '-i', raw, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-b:a', '192k', file], { stdio: 'ignore' });
   const d = dur(file);
-  const start = Math.max(planned, prevEnd + 0.5);
+  const start = Math.max(planned, prevEnd + (who === 'doris' || placed.at(-1)?.who === 'doris' ? 0.6 : 0.35));
   placed.push({ cue, who, text, file, start, d });
   prevEnd = start + d;
   console.log(`${d.toFixed(1)}s @ ${mmss(start)}`);
