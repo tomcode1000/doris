@@ -204,7 +204,34 @@ def test_one_bad_message_does_not_stop_the_rest(env):
     w.inbox[FAMILY].append({"message_id": "broken"})  # no raw -> KeyError
     w.forward("m2", PHISH)
     assert run(w, env) == {"family": 1, "doris": 0, "errors": 1}
-    assert {"broken", "m2"} <= set(w.done)
+    assert "m2" in w.done and "broken" not in w.done  # broken one is retried
+
+
+def test_unreadable_forward_retried_then_family_told_once(env):
+    w = World()
+    w.inbox[FAMILY].append({"message_id": "broken"})
+    for _ in range(brain.MAX_ATTEMPTS):
+        run(w, env)
+    assert w.done == ["broken"]
+    sorry = [r for r in w.replies if r[1] == "broken"]
+    assert len(sorry) == 1 and "couldn't read" in sorry[0][2] and "don't send any money" in sorry[0][2]
+    run(w, env)
+    assert len([r for r in w.replies if r[1] == "broken"]) == 1
+
+
+def test_failure_after_a_reply_is_never_retried(env):
+    w = World()
+    w.forward("m1", PHISH)
+    w.inspect_fails = True
+    d = w.deps()
+
+    def boom(*a, **k):
+        raise RuntimeError("letter failed")
+    d.mail_send = boom  # family reply already sent, then the letter fails
+    st, lg = env
+    brain.cycle(d, st, lg)
+    assert w.done == ["m1"] and len(w.replies) == 1
+    assert not st.d.get("attempts")
 
 
 def test_diary_links_are_defanged(env):
@@ -344,3 +371,83 @@ def test_from_name_set_to_case_persona_before_each_letter(env):
     assert names == [(DORIS, "Doris Pemberton")]
     assert st.d["threads"]["alerts@secure-bank-verify.test"]["persona"] == "doris"
     assert [e for e in st.d["diary"] if e["kind"] == "letter"][0]["persona"] == "Doris"
+
+
+def test_get_raw_rebuilds_the_forward_from_message_json(monkeypatch):
+    NL = chr(10)
+    from doris import mailbox
+    from doris.intake import parse_forward
+    full = {"from": "Mum Smith <mum@example.com>", "to": ["ask-doris@agentmail.to"],
+            "subject": "Fwd: Account suspended",
+            "text": ("---------- Forwarded message ---------" + NL + "From: Bank <alerts@secure-bank-verify.test>" + NL
+                     + "Subject: Account suspended" + NL + NL + "Verify now at https://secure-bank-verify.test/login")}
+    calls = []
+    monkeypatch.setattr(mailbox.gateway, "call", lambda *a, **k: calls.append(a[2]) or full)
+    case = parse_forward(mailbox.get_raw("ask-doris@agentmail.to", "<id@x>"))
+    assert case.is_forward and case.scammer == "alerts@secure-bank-verify.test"
+    assert case.forwarder == "mum@example.com"
+    assert "https://secure-bank-verify.test/login" in case.urls
+    assert not any(c.endswith("/raw") for c in calls)  # the connector refuses /raw
+
+
+def test_family_forwards_are_capped_per_hour_and_the_rest_wait(env, monkeypatch):
+    monkeypatch.setattr(brain, "FAMILY_PER_HOUR", 2)
+    w = World(verdict=SAFE_JSON)
+    for i in range(3):
+        w.forward(f"m{i}", GENUINE)
+    assert run(w, env)["family"] == 2
+    assert "m2" not in w.done  # still unread, not dropped
+    w.now = T0 + timedelta(minutes=61)
+    assert run(w, env)["family"] == 1 and "m2" in w.done
+
+
+def test_family_cap_counts_only_the_last_hour(env, monkeypatch):
+    monkeypatch.setattr(brain, "FAMILY_PER_HOUR", 1)
+    st, _ = env
+    assert brain._family_room(st, T0) is True
+    assert brain._family_room(st, T0 + timedelta(minutes=30)) is False
+    assert brain._family_room(st, T0 + timedelta(minutes=61)) is True
+
+
+def test_doris_never_writes_to_her_own_inboxes(env):
+    w = World()
+    w.forward("m1", PHISH.replace("alerts@secure-bank-verify.test", DORIS))
+    run(w, env)
+    assert "SCAM" in w.replies[0][2]  # the family still gets the verdict
+    assert w.sent == []
+
+
+def test_family_told_she_wrote_only_when_she_did(env):
+    w = World()
+    w.forward("m1", PHISH)
+    run(w, env)
+    assert "I have written back to them myself" in w.replies[0][2] and len(w.sent) == 1
+
+
+def test_family_not_told_she_wrote_when_she_could_not(env):
+    w = World()
+    w.forward("m1", PHISH.replace("alerts@secure-bank-verify.test", DORIS))
+    run(w, env)
+    assert w.sent == [] and "I have written back" not in w.replies[0][2]
+    assert "haven't written back" in w.replies[0][2]
+
+
+def test_family_told_when_sender_is_already_being_handled(env):
+    w = World()
+    w.forward("m1", PHISH)
+    w.forward("m2", PHISH)
+    run(w, env)
+    assert len(w.sent) == 1 and "already writing to this sender" in w.replies[1][2]
+
+
+def test_letter_failure_still_gives_family_the_verdict(env):
+    w = World()
+    w.forward("m1", PHISH)
+    d = w.deps()
+
+    def boom(*a):
+        raise RuntimeError("smtp down")
+    d.mail_send = boom
+    st, lg = env
+    brain.cycle(d, st, lg)
+    assert "SCAM" in w.replies[0][2] and "I have written back" not in w.replies[0][2]

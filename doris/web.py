@@ -1,9 +1,10 @@
 """Doris's home: the public diary page, and the wake-up bell.
 
 Runs as a Sprite service on doris-home (port 8080). A request to the URL
-wakes the Sprite; /wake (and any page view after a quiet spell) runs one
-cycle in the background. Nothing on these pages is secret: diary text is
-redacted and scam links are defanged before it is stored.
+wakes the Sprite; /wake (called by an AgentMail webhook on new mail, and by
+any page view after a quiet spell) runs one cycle in the background.
+Nothing on these pages is secret: diary text is redacted and scam links are
+defanged before it is stored.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ STATE = APP / "state"
 WEB = APP / "web"
 LOCK = threading.Lock()
 LAST = {"at": 0.0, "result": None}
+PENDING = threading.Event()
 MIN_GAP = 20  # seconds between cycles
 
 
@@ -55,19 +57,27 @@ def _box_state() -> dict:
 
 
 def run_cycle() -> None:
-    if not LOCK.acquire(blocking=False):
-        return
-    try:
-        if time.time() - LAST["at"] < MIN_GAP:
-            return
-        LAST["at"] = time.time()
-        st = brain.State(STATE / "state.json")
-        lg = Ledger(STATE / "ledger.jsonl")
-        LAST["result"] = brain.cycle(real_deps(), st, lg)
-    except Exception as e:  # noqa: BLE001
-        LAST["result"] = {"error": f"{type(e).__name__}: {e}"[:200]}
-    finally:
-        LOCK.release()
+    """Check both inboxes. A wake that arrives mid-cycle is not lost: it runs
+    one more pass after the current one (at most one every MIN_GAP seconds)."""
+    PENDING.set()
+    while PENDING.is_set():
+        if not LOCK.acquire(blocking=False):
+            return  # the running pass will see PENDING and go again
+        try:
+            while PENDING.is_set():
+                PENDING.clear()
+                wait = MIN_GAP - (time.time() - LAST["at"])
+                if wait > 0:
+                    time.sleep(wait)
+                LAST["at"] = time.time()
+                try:
+                    st = brain.State(STATE / "state.json")
+                    lg = Ledger(STATE / "ledger.jsonl")
+                    LAST["result"] = brain.cycle(real_deps(), st, lg)
+                except Exception as e:  # noqa: BLE001
+                    LAST["result"] = {"error": f"{type(e).__name__}: {e}"[:200]}
+        finally:
+            LOCK.release()
 
 
 def public_view() -> dict:

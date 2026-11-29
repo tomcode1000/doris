@@ -1,9 +1,9 @@
 name: Heartbeat
 
-# A Sprite sleeps (for free) when nothing is happening, and has no clock of its
-# own. Fly's AgentMail connector polls rather than pushing webhooks, so this
-# rings Doris's /wake bell every 10 minutes: the Sprite wakes, checks both
-# inboxes once, and goes back to sleep.
+# Backup only. New mail wakes Doris at once through an AgentMail webhook that
+# calls /wake (see docs/runs/2026-11-29-family-round-trip.md). This schedule
+# catches anything the webhook missed. GitHub runs scheduled jobs late, often
+# hours apart, so nothing should depend on it.
 on:
   schedule:
     - cron: "*/10 * * * *"

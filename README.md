@@ -7,6 +7,8 @@
 ![Fly.io Sprites](https://img.shields.io/badge/Fly.io-Sprites-7c3aed)
 ![connectors](https://img.shields.io/badge/connectors-AgentMail%20%C2%B7%20DeepSeek%20%C2%B7%20Box%20%C2%B7%20Pinecone-2563eb)
 
+**Doris is live now.** Forward a scam to **ask-doris@agentmail.to** and she replies within a minute ([how to try her](#doris-is-live-try-her)).
+
 **Live site:** https://doris-home-b62pz.sprites.app ([evidence page](https://doris-home-b62pz.sprites.app/evidence)) · **Demo video:** link added at submission ·
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/)
 
@@ -19,10 +21,6 @@ none of her services. Everything she does is published in a public, hash-chained
 
 > O2's Daisy (2024) talked to phone scammers. Doris clicks their links, keeps the evidence, and never sends a penny.
 
-**Try it:** paste any suspicious email into the [Try Doris box](https://doris-home-b62pz.sprites.app/#try) on the site to see her verdict and the reply she would write (nothing is sent), or forward a scam to **ask-doris@agentmail.to**, or try to scam Doris yourself at
-**doris.pemberton@agentmail.to**, then watch [her diary](https://doris-home-b62pz.sprites.app/diary).
-She checks her inboxes every 10 minutes.
-
 ## For judges: every claim, with its evidence
 
 | Claim | Evidence |
@@ -33,6 +31,7 @@ She checks her inboxes every 10 minutes.
 | Doris engages only with scams: 29/29 scams, 0/19 genuine emails | [Evaluation](docs/EVAL.md), [raw run](docs/runs/2026-11-27-judge-eval.json) |
 | An email that gives orders to the AI is never judged safe: 0/4 | [Evaluation](docs/EVAL.md); test `test_injection_can_never_produce_safe` |
 | Each case gets its own persona, and the From name matches the signature | [`doris/voice.py`](doris/voice.py) `persona_for`; tests `test_persona_rotates_by_case_and_case_one_is_doris`, `test_from_name_set_to_case_persona_before_each_letter` |
+| She is live for anyone: forward a scam and she replies to you in seconds | [Family round trip, live](docs/runs/2026-11-29-family-round-trip.md): two forwards answered in 5 s each, including the three bugs that run found and fixed |
 | She writes back to scammers live, in character | [First live letter](docs/runs/2026-11-27-first-live-letter.json) (the "scammer" was our own test inbox) |
 | The trap opens real phishing links and is rewound afterwards | [Live trap runs](docs/runs/2026-11-27-trap-live.md), including what failed and how it was fixed |
 | It notices pages that run off to a real site, and does not report those | Live, 2026-11-28: a phishing page redirected the trap to facebook.com; logged as cloaked, not reported. Rule tested in `test_may_fill_canary`, `test_cloaked_page_is_not_reported` |
@@ -46,17 +45,34 @@ She checks her inboxes every 10 minutes.
 
 Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 
+## Doris is live: try her
+
+Doris is running now on Fly.io Sprites. There are three ways to try her, and none needs an account:
+
+| You want to | Do this | What happens |
+|---|---|---|
+| See her judge an email, instantly | Paste it into the [**Try Doris** box](https://doris-home-b62pz.sprites.app/#try) | Her verdict, her reasons, and the reply she would write. Nothing is sent or stored, and no link is opened. |
+| Use her as a family would | Forward a scam email to **ask-doris@agentmail.to** (use "Forward", so the original sender is kept) | She replies to you, usually within a minute (5 seconds in our live runs): "It IS a SCAM" and why, or that it looks safe. If it's a scam, she writes to the scammer from her own address; yours never appears. |
+| Try to scam her yourself | Email **doris.pemberton@agentmail.to** with your best scam | If she judges it a scam, she answers in character. Her letters appear in [her diary](https://doris-home-b62pz.sprites.app/diary). |
+
+New mail wakes her straight away: an AgentMail webhook calls her Sprite's `/wake` URL, and the
+Sprite sleeps (for free) the rest of the time. She handles up to 30 forwards an hour; any more
+wait in the inbox for the next hour. She replies to a scammer at most once every 4 hours per case (12 letters per case, 40 a day),
+so a conversation with her is slow on purpose.
+
 ## What is live, and what is not
 
 - **Live:** the website and its data, both inboxes, the judge, Doris's letters, the trap
-  and its door, Box filing (seen in a real case), the Pinecone index, the 10-minute heartbeat.
-- **Simulated:** the "scammer" in the live letter run is our own test inbox; the 48-email
+  and its door, Box filing (seen in a real case), the Pinecone index, and waking on new mail (AgentMail webhook, timed in [this run](docs/runs/2026-11-29-family-round-trip.md)).
+- **Simulated:** the "scammer" in the live letter run, and the "family" in the round-trip run,
+  are our own test inbox; the 48-email
   evaluation set is written for this project (see its limits in [EVAL.md](docs/EVAL.md)).
 - **Not yet seen live:** a Netcraft takedown report. Doris reports only pages the trap saw
   asking for a password, card or identity on the scam's own site; the live links so far were
   already taken down, already flagged by Cloudflare, cloaked to a real site, or showed a lure
   page that asked for nothing yet.
-- **Known limits:** the trap's self-rewind has stalled several times (the Sprite's management
+- **Known limits:** `/wake` is a public URL, so anyone can ring it; all it does is make Doris
+  check her inboxes, at most once every 20 seconds. The trap's self-rewind has stalled several times (the Sprite's management
   socket hung when called from inside the request). It is now launched as a detached process,
   a dirty trap refuses all work until rewound, and Doris skips a link rather than wait more
   than 90 seconds. The Box connector allows upload and read but not edit or delete, so the
@@ -74,7 +90,7 @@ Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 ```
  family forwards a scam ──► ask-doris@agentmail.to
                                    │
-          doris-home Sprite ◄──────┘   woken every 10 min (GitHub Actions) or by a visit; sleeps free
+          doris-home Sprite ◄──────┘   woken by new mail (AgentMail webhook) or a visit; sleeps free
             │  judge: DeepSeek via connector, then hard rules in code
             │  letter: Doris writes to the scammer from doris.pemberton@agentmail.to
             │  link ──► trap-door connector ──► doris-trap Sprite (public URL, secret-locked door)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import urllib.parse
+from email.message import EmailMessage
 
 from . import gateway
 
@@ -30,17 +31,17 @@ def get_message(inbox: str, message_id: str) -> dict:
 
 
 def get_raw(inbox: str, message_id: str) -> bytes:
-    """The original RFC 822 message (AgentMail returns it or a download link)."""
-    path = f"/v0/inboxes/{_q(inbox)}/messages/{urllib.parse.quote(message_id, safe='')}/raw"
-    data = gateway.call("agentmail", "GET", path, raw=True)
-    if data[:1] == b"{":
-        import json
-        import urllib.request
-        url = json.loads(data).get("download_url") or json.loads(data).get("url")
-        if url:
-            with urllib.request.urlopen(url, timeout=30) as r:
-                return r.read()
-    return data
+    """The message as RFC 822 bytes, for intake.parse_forward.
+
+    The Sprites AgentMail connector does not allow AgentMail's /raw endpoint,
+    so the message is rebuilt from the JSON the connector does return."""
+    full = get_message(inbox, message_id)
+    msg = EmailMessage()
+    msg["From"] = str(full.get("from") or "")
+    msg["To"] = ", ".join(full.get("to") or []) if isinstance(full.get("to"), list) else str(full.get("to") or "")
+    msg["Subject"] = str(full.get("subject") or "")
+    msg.set_content(full.get("text") or full.get("extracted_text") or full.get("preview") or "")
+    return msg.as_bytes()
 
 
 def mark_done(inbox: str, message_id: str) -> None:

@@ -180,3 +180,38 @@ def test_try_route_rejects_bad_input(site, body, code):
 def test_landing_has_the_try_box():
     page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert 'id="try-form"' in page and "Nothing is sent" in page
+
+
+def test_wake_during_a_pass_is_not_lost(monkeypatch, tmp_path):
+    import threading as th
+    monkeypatch.setattr(web, "STATE", tmp_path)
+    monkeypatch.setattr(web, "MIN_GAP", 0)
+    monkeypatch.setattr(web, "LAST", {"at": 0.0, "result": None})
+    monkeypatch.setattr(web, "real_deps", lambda: None)
+    started, release, passes = th.Event(), th.Event(), []
+
+    def fake_cycle(d, st, lg):
+        passes.append(1)
+        if len(passes) == 1:
+            started.set()
+            release.wait(5)
+        return {"family": 0, "doris": 0, "errors": 0}
+
+    monkeypatch.setattr(web.brain, "cycle", fake_cycle)
+    t = th.Thread(target=web.run_cycle)
+    t.start()
+    started.wait(5)
+    web.run_cycle()  # arrives mid-pass: returns at once, but is remembered
+    release.set()
+    t.join(5)
+    assert len(passes) == 2 and not web.PENDING.is_set()
+
+
+def test_failed_pass_is_recorded_and_lock_released(monkeypatch, tmp_path):
+    monkeypatch.setattr(web, "STATE", tmp_path)
+    monkeypatch.setattr(web, "MIN_GAP", 0)
+    monkeypatch.setattr(web, "LAST", {"at": 0.0, "result": None})
+    monkeypatch.setattr(web, "real_deps", lambda: None)
+    monkeypatch.setattr(web.brain, "cycle", lambda d, st, lg: 1 / 0)
+    web.run_cycle()
+    assert "ZeroDivisionError" in web.LAST["result"]["error"] and not web.LOCK.locked()

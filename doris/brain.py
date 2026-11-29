@@ -6,6 +6,7 @@ fakes. Every effect is written to the ledger and, redacted, to the diary.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 from dataclasses import dataclass, field
@@ -26,6 +27,7 @@ from .takedown import worth_reporting
 from .voice import persona_by_key, persona_for, write_reply
 
 MAX_LINKS_PER_MESSAGE = 2
+FAMILY_PER_HOUR = 30  # forwards handled per hour; the rest wait in the inbox
 
 
 @dataclass
@@ -124,10 +126,16 @@ Thank you for sending this to me. It IS a SCAM.
 Please do not reply to it, do not click anything in it, and do not send money
 or any details. You did exactly the right thing by asking.
 
-I have written back to them myself, from my own address, so they will waste
-their time on me instead of you. They will never see your address.
+{after}
 
 Love, Doris x"""
+
+AFTER_WROTE = """I have written back to them myself, from my own address, so they will waste
+their time on me instead of you. They will never see your address."""
+AFTER_ALREADY = """I'm already writing to this sender, so they're busy with me. They will never
+see your address."""
+AFTER_NONE = """I haven't written back to this one myself, but I've kept a note of it.
+They will never see your address."""
 
 FAMILY_SAFE = """Hello,
 
@@ -139,6 +147,16 @@ If it asks for money, passwords or bank details, or you just feel unsure,
 ring the company on a number you already know - not one in the email.
 
 Love, Doris x"""
+
+FAMILY_SORRY = """Hello,
+
+I'm sorry, I couldn't read the message you sent me. Please forward it to me
+again (use "Forward", not copy and paste). Until I've looked at it, don't reply
+to it, don't click anything in it and don't send any money.
+
+Love, Doris x"""
+
+MAX_ATTEMPTS = 3  # a message that fails this many passes is set aside
 
 FAMILY_HUH = """Hello,
 
@@ -260,14 +278,17 @@ def handle_family(d: Deps, st: State, lg: Ledger, msg: dict) -> None:
     why = "\n".join("- " + r for r in v.reasons[:4])
     if rules.may_engage(v):
         st.d["stats"]["scams_forwarded"] += 1
-        d.mail_reply(d.family_inbox, mid, FAMILY_SCAM.format(why=why))
-        can_reply, reason = rules.may_reply_to(case.scammer, set(family))
+        can_reply, reason = rules.may_reply_to(case.scammer, set(family) | {d.family_inbox, d.doris_inbox})
         t = _thread(st, case.scammer)
+        after = AFTER_ALREADY if t is not None else AFTER_NONE
         if can_reply and t is None:
             t = _open_thread(d, st, lg, case.scammer, case.subject, case.text, v, info, family)
-            _doris_writes(d, st, lg, t, None)
+            if _try(lg, "letter", _doris_writes, d, st, lg, t, None):
+                after = AFTER_WROTE
         elif not can_reply:
             lg.append("no_reply", {"why": reason}, at=now)
+        # the family hears only what really happened
+        d.mail_reply(d.family_inbox, mid, FAMILY_SCAM.format(why=why, after=after))
         _visit_links(d, st, lg, case.urls, t["case_id"] if t else "case-none",
                      _canary(t) if t else None)
     else:
@@ -314,19 +335,55 @@ def handle_doris(d: Deps, st: State, lg: Ledger, msg: dict) -> None:
     _visit_links(d, st, lg, urls, t["case_id"], _canary(t))
 
 
+def _family_room(st: State, now: datetime) -> bool:
+    """True if another forward may be handled this hour (and counts it)."""
+    times = [t for t in st.d.setdefault("family_times", [])
+             if (now - datetime.fromisoformat(t)).total_seconds() < 3600]
+    st.d["family_times"] = times
+    if len(times) >= FAMILY_PER_HOUR:
+        return False
+    times.append(now.isoformat())
+    return True
+
+
 def cycle(d: Deps, st: State, lg: Ledger) -> dict:
     """Handle everything new. One bad message never stops the rest."""
     done = {"family": 0, "doris": 0, "errors": 0}
+    sent = [0]
+
+    def counted(fn):
+        def call(*a):
+            sent[0] += 1
+            return fn(*a)
+        return call
+    real = d
+    d = dataclasses.replace(d, mail_send=counted(d.mail_send), mail_reply=counted(d.mail_reply))
     for inbox, handler, key in ((d.family_inbox, handle_family, "family"),
                                 (d.doris_inbox, handle_doris, "doris")):
         for msg in d.mail_new(inbox):
+            if key == "family" and not _family_room(st, d.now()):
+                lg.append("family_held", {"limit_per_hour": FAMILY_PER_HOUR})
+                break  # left unread; handled on a later pass
+            mid = msg["message_id"]
+            sent[0] = 0
             try:
                 handler(d, st, lg, msg)
                 done[key] += 1
+                finished = True
             except Exception as e:  # noqa: BLE001 - record and move on
                 done["errors"] += 1
                 lg.append("error", {"inbox": inbox, "error": f"{type(e).__name__}: {e}"[:300]})
-            finally:
-                d.mail_done(inbox, msg["message_id"])
-                st.save()
+                tries = st.d.setdefault("attempts", {})
+                tries[mid] = tries.get(mid, 0) + 1
+                # retried on the next pass only if nothing was sent yet (no double replies)
+                finished = sent[0] > 0 or tries[mid] >= MAX_ATTEMPTS
+                if finished:
+                    tries.pop(mid, None)
+                    lg.append("gave_up", {"inbox": inbox, "attempts": MAX_ATTEMPTS})
+                    if key == "family":
+                        if sent[0] == 0:
+                            _try(lg, "family_sorry", real.mail_reply, inbox, mid, FAMILY_SORRY)
+            if finished:
+                d.mail_done(inbox, mid)
+            st.save()
     return done
